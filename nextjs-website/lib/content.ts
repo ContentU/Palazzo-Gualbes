@@ -4,6 +4,7 @@ import type { QueryParams } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { canonicalFor } from "@/lib/seo";
 import type {
   AboutPage, Article, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
 } from "@/content/types";
@@ -65,7 +66,26 @@ export const getArticle = async (slug: string) => {
 };
 
 // Meta della pagina dal campo SEO di Sanity; senza titolo SEO resta "<fallback> · Palazzo Gualbes"
-export const seoMeta = (seo: Seo | undefined, fallback?: string): Metadata => ({
-  title: seo?.title ? { absolute: seo.title } : fallback,
-  description: seo?.description,
-});
+export const seoMeta = async (
+  seo: Seo | undefined,
+  fallback?: string,
+  path?: string,
+): Promise<Metadata> => {
+  const canonical = path ? await canonicalFor(path) : undefined;
+  const title = seo?.title || (fallback ? `${fallback} · Palazzo Gualbes` : "Palazzo Gualbes");
+  return {
+    title: seo?.title ? { absolute: seo.title } : fallback,
+    description: seo?.description,
+    ...(canonical ? {
+      alternates: { canonical },
+      openGraph: {
+        type: "website",
+        locale: "it_IT",
+        siteName: "Palazzo Gualbes",
+        title,
+        ...(seo?.description ? { description: seo.description } : {}),
+        url: canonical,
+      },
+    } : {}),
+  };
+};
