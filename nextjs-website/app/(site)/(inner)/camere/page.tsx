@@ -5,7 +5,7 @@ import RoomBlock from "@/components/sections/RoomBlock";
 import { getRooms, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getRooms()).seo, "Suite e appartamenti");
+  return seoMeta((await getRooms()).seo, "Suite e appartamenti", "/camere");
 }
 
 export default async function Camere() {
