@@ -10,7 +10,7 @@ import Recommended from "@/components/sections/Recommended";
 import { getHome, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getHome()).seo);
+  return seoMeta((await getHome()).seo, undefined, "/");
 }
 
 export default async function Home() {
