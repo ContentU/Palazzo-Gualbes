@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/journal/[slug]">): Promise<Metadata> {
   const article = await getArticle((await params).slug);
   if (!article) return { title: "Articolo non trovato" };
-  return seoMeta({ title: article.title, description: article.lead || article.excerpt }, undefined, `/journal/${(await params).slug}`);
+  return seoMeta({ title: article.title, description: article.lead || article.excerpt }, undefined, `/journal/${(await params).slug}`, article.cover?.src);
 }
 
 export default async function ArticlePage({ params }: PageProps<"/journal/[slug]">) {
