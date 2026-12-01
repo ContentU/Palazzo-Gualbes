@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getArticles, getSuites } from "@/lib/content";
-import { absoluteUrl, SEO_INDEXABLE } from "@/lib/seo";
+import { absoluteUrl, isPublicProduction } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // A deliberately empty sitemap in staging. Production sitemap goes live
   // only with the explicit SEO_INDEXABLE=true release switch.
-  if (!SEO_INDEXABLE) return [];
+  if (!(await isPublicProduction())) return [];
 
   const fixed = [
     "/", "/il-palazzo", "/la-storia", "/camere", "/servizi",
@@ -32,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!article.slug || !article.title || !article.body?.length) continue;
       entries.push({
         url: absoluteUrl(`/journal/${encodeURIComponent(article.slug)}`),
-        ...(article.publishedAt ? { lastModified: new Date(article.publishedAt) } : {}),
       });
     }
   }
