@@ -8,7 +8,7 @@ import InfoBlock from "@/components/sections/InfoBlock";
 import { getStory, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getStory()).seo, "La Storia");
+  return seoMeta((await getStory()).seo, "La Storia", "/la-storia");
 }
 
 // pagina storico-editoriale (link nel footer, non nel menu): sezioni editoriali già usate nelle altre pagine
