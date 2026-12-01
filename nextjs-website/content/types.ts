@@ -114,6 +114,7 @@ export type Article = {
   title: string;
   category: string;
   date: string;
+  publishedAt?: string; // raw ISO value preserved before formatting for readers
   readingTime?: number;
   excerpt: string;
   cover: Img;
