@@ -6,7 +6,7 @@ import InfoBlock from "@/components/sections/InfoBlock";
 import { getServices, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getServices()).seo, "Servizi");
+  return seoMeta((await getServices()).seo, "Servizi", "/servizi");
 }
 
 // stessa composizione di /il-palazzo: hero, blocco con CTA, gallery e testo, chiusura contatti
