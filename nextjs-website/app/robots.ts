@@ -1,6 +1,13 @@
 import type { MetadataRoute } from "next";
+import { absoluteUrl, isPublicProduction } from "@/lib/seo";
 
-// Come la demo: niente indicizzazione finché il sito non va in produzione
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  if (!(await isPublicProduction())) {
+    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  }
+  return {
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/studio/", "/api/"] }],
+    sitemap: absoluteUrl("/sitemap.xml"),
+    host: absoluteUrl("/"),
+  };
 }
