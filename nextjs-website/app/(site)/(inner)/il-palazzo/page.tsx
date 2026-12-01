@@ -7,7 +7,7 @@ import InfoBlock from "@/components/sections/InfoBlock";
 import { getAbout, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getAbout()).seo, "Il Palazzo");
+  return seoMeta((await getAbout()).seo, "Il Palazzo", "/il-palazzo");
 }
 
 // pagina master: Servizi ed Experience ne riprendono la composizione
