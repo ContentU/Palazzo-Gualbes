@@ -7,7 +7,7 @@ import InfoBlock from "@/components/sections/InfoBlock";
 import { getExperience, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getExperience()).seo, "Experience");
+  return seoMeta((await getExperience()).seo, "Experience", "/experience");
 }
 
 // composizione di /il-palazzo + griglia delle attività (slider delle suite, card senza link) prima della chiusura
