@@ -5,6 +5,7 @@ import SuiteIntro from "@/components/sections/SuiteIntro";
 import Stay from "@/components/sections/Stay";
 import SuitesSlider from "@/components/sections/SuitesSlider";
 import { getSuite, getSuites, seoMeta } from "@/lib/content";
+import { JsonLd, roomSchema } from "@/components/seo/JsonLd";
 
 // gli slug noti sono statici; uno sconosciuto attende il server e finisce in notFound()
 export const instant = false;
@@ -23,6 +24,7 @@ export default async function SuitePage({ params }: PageProps<"/camere/[slug]">)
   if (!suite) notFound();
   return (
     <>
+      <JsonLd data={roomSchema(suite)} />
       <SuiteHero {...suite} />
       <SuiteIntro intro={suite.intro} gallery={suite.gallery} />
       <Stay {...suite.stay} />
