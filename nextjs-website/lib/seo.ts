@@ -1,14 +1,20 @@
-/**
- * SEO release switch.
- * Never set SEO_INDEXABLE=true on the development Netlify site.
- * On the separate public production deployment set SEO_INDEXABLE=true
- * only when DNS/redirects and the domain are ready.
- */
-export const PUBLIC_SITE_URL = "https://www.palazzogualbes.it";
-export const SEO_INDEXABLE = process.env.SEO_INDEXABLE === "true";
+import { headers } from "next/headers";
 
+export const PUBLIC_SITE_URL = "https://www.palazzogualbes.it";
 export const absoluteUrl = (path: string) =>
   new URL(path.startsWith("/") ? path : `/${path}`, PUBLIC_SITE_URL).toString();
 
-export const canonicalFor = (path: string) =>
-  SEO_INDEXABLE ? path : undefined;
+/**
+ * Production is only indexable when the deployment is explicitly approved
+ * AND the incoming request uses the canonical hostname. Netlify staging
+ * aliases remain noindex even when the production domain points at this site.
+ */
+export async function isPublicProduction(): Promise<boolean> {
+  if (process.env.SEO_INDEXABLE !== "true") return false;
+  const host = (await headers()).get("host")?.split(":")[0].toLowerCase();
+  return host === "www.palazzogualbes.it";
+}
+
+export async function canonicalFor(path: string) {
+  return (await isPublicProduction()) ? absoluteUrl(path) : undefined;
+}
