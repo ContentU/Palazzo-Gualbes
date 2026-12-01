@@ -60,6 +60,7 @@ export function articleSchema(article: Article): Record<string, unknown> {
     description: article.lead || article.excerpt,
     url: pageUrl,
     inLanguage: "it-IT",
+    ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
     ...(article.cover?.src ? { image: [article.cover.src] } : {}),
     publisher: { "@id": HOTEL_ID },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
