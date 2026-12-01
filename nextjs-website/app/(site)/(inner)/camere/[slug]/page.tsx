@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/camere/[slug]">): Promise<Metadata> {
   const suite = await getSuite((await params).slug);
-  return seoMeta(suite?.seo, suite?.title, `/camere/${(await params).slug}`);
+  return seoMeta(suite?.seo, suite?.title, `/camere/${(await params).slug}`, suite?.cover?.src);
 }
 
 export default async function SuitePage({ params }: PageProps<"/camere/[slug]">) {
