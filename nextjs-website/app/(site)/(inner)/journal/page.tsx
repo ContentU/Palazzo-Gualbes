@@ -5,7 +5,7 @@ import FeaturedArticle from "@/components/sections/FeaturedArticle";
 import { getArticles, getCategories, getJournal, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getJournal()).seo, "Journal");
+  return seoMeta((await getJournal()).seo, "Journal", "/journal");
 }
 
 export default async function Journal() {
