@@ -38,6 +38,7 @@ const ARTICLE = `{
 // "2026-10-12" → "12 ottobre 2026"
 const withDate = (a: Article): Article => ({
   ...a,
+  publishedAt: a.date,
   date: new Date(a.date).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
 });
 
@@ -70,6 +71,7 @@ export const seoMeta = async (
   seo: Seo | undefined,
   fallback?: string,
   path?: string,
+  imageUrl?: string,
 ): Promise<Metadata> => {
   const canonical = path ? await canonicalFor(path) : undefined;
   const title = seo?.title || (fallback ? `${fallback} · Palazzo Gualbes` : "Palazzo Gualbes");
@@ -85,6 +87,7 @@ export const seoMeta = async (
         title,
         ...(seo?.description ? { description: seo.description } : {}),
         url: canonical,
+        ...(imageUrl ? { images: [{ url: imageUrl }] } : {}),
       },
     } : {}),
   };
