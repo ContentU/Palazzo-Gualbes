@@ -5,7 +5,7 @@ import Arrive from "@/components/sections/Arrive";
 import { getContact, getSuites, seoMeta } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoMeta((await getContact()).seo, "Contatti");
+  return seoMeta((await getContact()).seo, "Contatti", "/contatti");
 }
 
 export default async function Contatti() {

@@ -4,6 +4,7 @@ import type { QueryParams } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { canonicalFor } from "@/lib/seo";
 import type {
   AboutPage, Article, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
 } from "@/content/types";
@@ -37,6 +38,7 @@ const ARTICLE = `{
 // "2026-10-12" → "12 ottobre 2026"
 const withDate = (a: Article): Article => ({
   ...a,
+  publishedAt: a.date,
   date: new Date(a.date).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
 });
 
@@ -65,7 +67,28 @@ export const getArticle = async (slug: string) => {
 };
 
 // Meta della pagina dal campo SEO di Sanity; senza titolo SEO resta "<fallback> · Palazzo Gualbes"
-export const seoMeta = (seo: Seo | undefined, fallback?: string): Metadata => ({
-  title: seo?.title ? { absolute: seo.title } : fallback,
-  description: seo?.description,
-});
+export const seoMeta = async (
+  seo: Seo | undefined,
+  fallback?: string,
+  path?: string,
+  imageUrl?: string,
+): Promise<Metadata> => {
+  const canonical = path ? await canonicalFor(path) : undefined;
+  const title = seo?.title || (fallback ? `${fallback} · Palazzo Gualbes` : "Palazzo Gualbes");
+  return {
+    title: seo?.title ? { absolute: seo.title } : fallback,
+    description: seo?.description,
+    ...(canonical ? {
+      alternates: { canonical },
+      openGraph: {
+        type: "website",
+        locale: "it_IT",
+        siteName: "Palazzo Gualbes",
+        title,
+        ...(seo?.description ? { description: seo.description } : {}),
+        url: canonical,
+        ...(imageUrl ? { images: [{ url: imageUrl }] } : {}),
+      },
+    } : {}),
+  };
+};
