@@ -1,25 +1,30 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import Text from "@/components/ui/Text";
 import { fieldCls, labelCls, inputCls } from "@/components/ui/fields";
-import { useUi } from "@/components/site/LangProvider";
+import { useLang, useUi } from "@/components/site/LangProvider";
 import type { ContactPage } from "@/content/types";
 
 const sel = `${inputCls} select-arrow pr-5`;
 
-// Contatti: info + form (prototipo come nella demo: validazione, nessun invio reale fino a Phase 9)
+// Contatti: info + form. Invia a /api/contact (SMTP Aruba); la conferma compare solo se il server ha davvero inviato l'email.
 // apartments: titoli delle suite pubblicate (da Sanity), per la tendina "Appartamento"
 export default function ContactForm({ info, formTitle, formText, apartments }: Pick<ContactPage, "info" | "formTitle" | "formText"> & { apartments: string[] }) {
   const f = useUi().form;
+  const lang = useLang();
+  const startedAt = useRef(0);
+  useEffect(() => { startedAt.current = Date.now(); }, []);
   const form = useRef<HTMLFormElement>(null);
   const [bad, setBad] = useState<string[]>([]);
-  const [noteKey, setNoteKey] = useState<"reply" | "fixFields">("reply");
+  const [noteKey, setNoteKey] = useState<"reply" | "fixFields" | "sendError">("reply");
+  const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     const invalid = [...form.current!.querySelectorAll<HTMLInputElement>("[required]")].filter((i) => !i.checkValidity());
     setBad(invalid.map((i) => i.id));
     if (invalid.length) {
@@ -27,7 +32,21 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
       invalid[0].focus();
       return;
     }
-    setSent(true);
+    const v = Object.fromEntries(new FormData(form.current!)) as Record<string, string>;
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...v, lang, ospiti: Number(v.ospiti), privacy: true, t: Date.now() - startedAt.current }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setSent(true);
+    } catch {
+      setNoteKey("sendError");
+    } finally {
+      setSending(false);
+    }
   };
   const cls = (id: string, base = inputCls) => `${base} ${bad.includes(id) ? "border-b-red" : ""}`;
 
@@ -71,6 +90,10 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
                 <select className={sel} id="f-mot" name="motivo">{f.reasons.map((r) => <option key={r}>{r}</option>)}</select></div>
               <div className={`${fieldCls} col-span-full`}><label className={labelCls} htmlFor="f-msg">{f.message}</label>
                 <textarea className={`${inputCls} resize-y min-h-30`} id="f-msg" name="msg" rows={4} placeholder={f.messagePlaceholder} /></div>
+              {/* campo trappola antispam: invisibile e fuori dalla tastiera, i bot lo compilano */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+              </div>
               <label className="col-span-full flex gap-3 items-start text-caption leading-[1.4] cursor-pointer">
                 <input
                   type="checkbox"
@@ -81,8 +104,8 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
                 <span>{f.consentBefore}<a href="#top" className="underline">{f.consentLink}</a>{f.consentAfter}</span>
               </label>
               <div className="col-span-full flex justify-between items-center gap-5 flex-wrap">
-                <span className="text-caption text-ink/70">{f[noteKey]}</span>
-                <Button type="submit">{f.submit}</Button>
+                <span role={noteKey === "sendError" ? "alert" : undefined} className={`text-caption ${noteKey === "sendError" ? "text-red" : "text-ink/70"}`}>{f[noteKey]}</span>
+                <Button type="submit" disabled={sending} aria-busy={sending}>{sending ? f.sending : f.submit}</Button>
               </div>
             </>
           )}

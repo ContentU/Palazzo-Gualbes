@@ -7,7 +7,7 @@ import Services from "@/components/sections/Services";
 import Experience from "@/components/sections/Experience";
 import News from "@/components/sections/News";
 import Recommended from "@/components/sections/Recommended";
-import { getHome, seoMeta } from "@/lib/content";
+import { getArticles, getHome, seoMeta } from "@/lib/content";
 import { langOf, requireEnglish } from "@/lib/lang";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -20,6 +20,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = await langOf(params);
   await requireEnglish(lang, "/");
   const home = await getHome(lang);
+  // in inglese mostra solo le news il cui articolo esiste anche in inglese (altrimenti il link porterebbe a una 404)
+  if (lang === "en" && home.news.posts?.length) {
+    const have = new Set((await getArticles(lang)).map((a) => a.slug));
+    const posts = home.news.posts.filter((p) => !p.href.includes("/journal/") || have.has(decodeURIComponent(p.href.split("/journal/")[1].split(/[/?#]/)[0])));
+    home.news = { ...home.news, posts };
+  }
   return (
     <>
       <HeroHome hero={home.hero} />

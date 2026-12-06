@@ -47,7 +47,7 @@ type Ui = {
     reply: string; fixFields: string; thanksTitle: string; thanksText: string; name: string; email: string; phone: string;
     apartment: string; noPreference: string; arrival: string; departure: string; guests: string; reason: string;
     reasons: [string, string, string, string]; message: string; messagePlaceholder: string;
-    consentBefore: string; consentLink: string; consentAfter: string; submit: string;
+    consentBefore: string; consentLink: string; consentAfter: string; submit: string; sending: string; sendError: string;
   };
 };
 
@@ -72,7 +72,8 @@ export const ui: Record<Lang, Ui> = {
       reasons: ["Vacanza", "Lavoro", "Occasione speciale", "Soggiorno lungo"],
       message: "Messaggio", messagePlaceholder: "Raccontaci il tuo viaggio: orari di arrivo, richieste, esigenze particolari.",
       consentBefore: "Ho letto l'", consentLink: "informativa sulla privacy", consentAfter: " e acconsento al trattamento dei dati per ricevere una risposta.",
-      submit: "Invia richiesta",
+      submit: "Invia richiesta", sending: "Invio in corso…",
+      sendError: "Non siamo riusciti a inviare la richiesta. Riprova tra poco o scrivici a info@palazzogualbes.it.",
     },
   },
   en: {
@@ -96,7 +97,8 @@ export const ui: Record<Lang, Ui> = {
       message: "Message", messagePlaceholder: "Tell us about your trip: arrival times, requests, special requirements.",
       // TODO(legale): testo del consenso da far approvare (la traduzione V1 lo segnala come "requires separate approval")
       consentBefore: "I have read the ", consentLink: "privacy notice", consentAfter: " and consent to my data being processed so that you can reply.",
-      submit: "Send enquiry",
+      submit: "Send enquiry", sending: "Sending…",
+      sendError: "We couldn't send your enquiry. Please try again shortly or email us at info@palazzogualbes.it.",
     },
   },
 };
