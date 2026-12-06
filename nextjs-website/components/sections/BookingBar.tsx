@@ -51,6 +51,8 @@ export default function BookingBar() {
   // Così non pesa sul caricamento iniziale della home.
   const [near, setNear] = useState(false);
   const [active, setActive] = useState(false);
+  // la barra resta invisibile finché i colori del sito non sono applicati nel suo shadow root: prima ha i colori di Beddy (rosso)
+  const [themed, setThemed] = useState(false);
   useEffect(() => {
     const el = holder.current;
     if (!el || !("IntersectionObserver" in window)) return setNear(true);
@@ -69,20 +71,31 @@ export default function BookingBar() {
     };
   }, []);
   useEffect(() => {
+    const check = () => {
+      if (document.querySelector("beddy-bar")?.shadowRoot?.querySelector("style[data-pg-theme]")) requestAnimationFrame(() => setThemed(true));
+    };
     // il root del nodo cambiato è il document o uno shadow root Beddy: lì possono comparire nuovi host
-    const observer = new MutationObserver((records) =>
-      new Set(records.map((r) => r.target.getRootNode() as ParentNode)).forEach((root) => theme(root, observer)),
-    );
+    const observer = new MutationObserver((records) => {
+      new Set(records.map((r) => r.target.getRootNode() as ParentNode)).forEach((root) => theme(root, observer));
+      check();
+    });
     observer.observe(document.body, { childList: true, subtree: true });
     theme(document.body, observer);
+    check();
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    // se per qualche motivo il tema non risulta applicato, dopo il caricamento mostriamo comunque la barra
+    if (!(near && active)) return;
+    const t = setTimeout(() => setThemed(true), 3000);
+    return () => clearTimeout(t);
+  }, [near, active]);
 
   return (
     <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
       {near && active && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
       {/* si osserva questo contenitore (sotto il margine alto della sezione), non la sezione: così la barra non conta come "vicina" già all'apertura */}
-      <div ref={holder}>
+      <div ref={holder} className={`transition-opacity duration-300 ${themed ? "opacity-100" : "opacity-0"}`}>
         {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
         <Fragment key={lang}>
           <beddy-bar lang={lang} widgetcode={BEDDY_WIDGET} />
