@@ -15,7 +15,7 @@ export default function ArticleHead({ article, category, minRead }: { article: A
         <p data-fade className="col-span-full lg:col-[1/13] font-display font-book text-h6 leading-[1.35]">{article.lead ?? article.excerpt}</p>
       </header>
       <Photo {...article.cover} ratio="aspect-landscape lg:aspect-panorama" reveal par={8} sizes="100vw" className="mx-gutter mt-[clamp(40px,5vw,80px)]" />
-      {article.caption && <p className="px-gutter mt-2.5 text-caption text-ink/60">{article.caption}</p>}
+      {article.caption && <p className="px-gutter mt-2.5 text-caption text-ink/70">{article.caption}</p>}
     </>
   );
 }

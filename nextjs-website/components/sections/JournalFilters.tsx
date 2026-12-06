@@ -8,7 +8,7 @@ import { useUi } from "@/components/site/LangProvider";
 import type { Article, Category } from "@/content/types";
 
 const btn =
-  "font-display font-black text-micro tracking-[.06em] uppercase text-ink/45 py-2 bg-underline bg-[length:0_1px] transition-[color,background-size] duration-450 ease-out hover:text-ink aria-pressed:text-ink aria-pressed:bg-[length:100%_1px]";
+  "font-display font-black text-micro tracking-[.06em] uppercase text-ink/70 py-2 bg-underline bg-[length:0_1px] transition-[color,background-size] duration-450 ease-out hover:text-ink aria-pressed:text-ink aria-pressed:bg-[length:100%_1px]";
 
 // Journal: filtri per categoria (aria-pressed) sopra l'articolo in evidenza e la griglia
 export default function JournalFilters({ categories, articles, featured }: { categories: Category[]; articles: Article[]; featured: React.ReactNode }) {

@@ -42,6 +42,7 @@ type Ui = {
   scrollNext: string; scrollDown: string; map: string; mapAlt: string;
   language: string; langItalian: string; langEnglish: string;
   hotelDescription: string;
+  notFound: { title: string; text: string; home: string; contacts: string };
   form: {
     reply: string; fixFields: string; thanksTitle: string; thanksText: string; name: string; email: string; phone: string;
     apartment: string; noPreference: string; arrival: string; departure: string; guests: string; reason: string;
@@ -62,6 +63,7 @@ export const ui: Record<Lang, Ui> = {
     mapAlt: "Mappa illustrata del centro storico di Palermo con la posizione di Palazzo Gualbes",
     language: "Lingua", langItalian: "Italiano", langEnglish: "English",
     hotelDescription: "Appartamenti di design in un palazzo storico nel centro di Palermo.",
+    notFound: { title: "Pagina non trovata", text: "L'indirizzo che hai aperto non esiste o è stato spostato. Torna alla home o contattaci: ti aiutiamo volentieri.", home: "Torna alla home", contacts: "Contattaci" },
     form: {
       reply: "Ti rispondiamo entro 24 ore.", fixFields: "Completa i campi obbligatori e accetta l'informativa.",
       thanksTitle: "Grazie, abbiamo ricevuto la tua richiesta.", thanksText: "Ti scriveremo entro un giorno all'indirizzo che ci hai indicato.",
@@ -84,6 +86,7 @@ export const ui: Record<Lang, Ui> = {
     mapAlt: "Illustrated map of Palermo's historic centre showing the location of Palazzo Gualbes",
     language: "Language", langItalian: "Italiano", langEnglish: "English",
     hotelDescription: "Design-led apartments in a historic palazzo in the centre of Palermo.",
+    notFound: { title: "Page not found", text: "The address you opened does not exist or has moved. Go back to the home page or contact us: we are happy to help.", home: "Back to home", contacts: "Contact us" },
     form: {
       reply: "We reply within 24 hours.", fixFields: "Please complete the required fields and accept the privacy notice.",
       thanksTitle: "Thank you, we have received your enquiry.", thanksText: "We will write back within a day to the address you gave us.",

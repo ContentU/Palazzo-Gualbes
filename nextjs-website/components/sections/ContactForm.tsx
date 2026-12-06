@@ -81,7 +81,7 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
                 <span>{f.consentBefore}<a href="#top" className="underline">{f.consentLink}</a>{f.consentAfter}</span>
               </label>
               <div className="col-span-full flex justify-between items-center gap-5 flex-wrap">
-                <span className="text-caption text-ink/60">{f[noteKey]}</span>
+                <span className="text-caption text-ink/70">{f[noteKey]}</span>
                 <Button type="submit">{f.submit}</Button>
               </div>
             </>

@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { BEDDY_WIDGET } from "@/content/site";
 import { useLang, useUi } from "@/components/site/LangProvider";
 
@@ -45,6 +45,17 @@ function theme(root: ParentNode, observer: MutationObserver) {
 export default function BookingBar() {
   const lang = useLang();
   const ui = useUi();
+  const section = useRef<HTMLElement>(null);
+  // il widget (Beddy + Stripe, circa 1 MB di JavaScript) si scarica solo quando la barra sta per entrare nella finestra:
+  // così non pesa sul caricamento iniziale della home
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || !("IntersectionObserver" in window)) return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "800px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     // il root del nodo cambiato è il document o uno shadow root Beddy: lì possono comparire nuovi host
     const observer = new MutationObserver((records) =>
@@ -56,8 +67,8 @@ export default function BookingBar() {
   }, []);
 
   return (
-    <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
-      <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />
+    <section ref={section} aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
+      {near && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
       {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
       <Fragment key={lang}>
         <beddy-bar lang={lang} widgetcode={BEDDY_WIDGET} />
