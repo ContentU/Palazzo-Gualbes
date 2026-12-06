@@ -5,7 +5,6 @@ import nodemailer from "nodemailer";
 //   SMTP_HOST (default smtps.aruba.it), SMTP_PORT (default 465), SMTP_USER (casella completa, es. info@palazzogualbes.it),
 //   SMTP_PASS (password della casella), CONTACT_TO (destinatario, default = SMTP_USER)
 // La conferma al visitatore parte SOLO dopo che il server SMTP ha accettato il messaggio.
-export const runtime = "nodejs";
 
 const MAX = { nome: 100, email: 200, tel: 40, apt: 120, motivo: 80, msg: 4000 } as const;
 const EMAIL = /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:]{2,}$/;
