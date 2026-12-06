@@ -46,15 +46,27 @@ export default function BookingBar() {
   const lang = useLang();
   const ui = useUi();
   const holder = useRef<HTMLDivElement>(null);
-  // il widget (Beddy + Stripe, circa 1 MB di JavaScript) si scarica solo quando la barra sta per entrare nella finestra:
-  // così non pesa sul caricamento iniziale della home
+  // il widget (Beddy + Stripe, circa 1 MB di JavaScript) si scarica solo quando la barra sta per entrare nella finestra
+  // E la persona ha cominciato a usare la pagina (scroll, tocco, tasto, mouse); se resta ferma, parte dopo 12 secondi.
+  // Così non pesa sul caricamento iniziale della home.
   const [near, setNear] = useState(false);
+  const [active, setActive] = useState(false);
   useEffect(() => {
     const el = holder.current;
     if (!el || !("IntersectionObserver" in window)) return setNear(true);
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "50px 0px" });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const events = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const go = () => setActive(true);
+    events.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
+    const timer = setTimeout(go, 12000);
+    return () => {
+      events.forEach((e) => removeEventListener(e, go));
+      clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     // il root del nodo cambiato è il document o uno shadow root Beddy: lì possono comparire nuovi host
@@ -68,7 +80,7 @@ export default function BookingBar() {
 
   return (
     <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
-      {near && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
+      {near && active && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
       {/* si osserva questo contenitore (sotto il margine alto della sezione), non la sezione: così la barra non conta come "vicina" già all'apertura */}
       <div ref={holder}>
         {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
