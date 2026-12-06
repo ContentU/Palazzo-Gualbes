@@ -5,6 +5,14 @@ import { NextResponse, type NextRequest } from "next/server";
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // vecchio slug della Suite Deluxe (family-suite): redirect permanente. Sta qui perché su Netlify il proxy
+  // gira prima dei redirect di next.config.ts e riscriverebbe l'URL prima che questi lo intercettino.
+  if (pathname === "/camere/family-suite" || pathname === "/en/camere/family-suite") {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.replace("family-suite", "suite-deluxe");
+    return NextResponse.redirect(url, 308);
+  }
+
   // /en/... : già nella lingua giusta
   if (pathname === "/en" || pathname.startsWith("/en/")) return NextResponse.next();
 
