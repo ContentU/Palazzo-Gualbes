@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { DEFAULT_LANG, localizePath, type Lang } from "@/lib/i18n";
 
 export const PUBLIC_SITE_URL = "https://www.palazzogualbes.it";
 export const absoluteUrl = (path: string) =>
@@ -15,6 +16,7 @@ export async function isPublicProduction(): Promise<boolean> {
   return host === "www.palazzogualbes.it";
 }
 
-export async function canonicalFor(path: string) {
-  return (await isPublicProduction()) ? absoluteUrl(path) : undefined;
+/** canonical della pagina nella sua lingua: ("/camere", "en") → https://www.palazzogualbes.it/en/camere */
+export async function canonicalFor(path: string, lang: Lang = DEFAULT_LANG) {
+  return (await isPublicProduction()) ? absoluteUrl(localizePath(path, lang)) : undefined;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
+import { useUi } from "@/components/site/LangProvider";
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, E, reduceMotion } from "@/lib/motion";
@@ -17,6 +18,7 @@ function Lines({ lines }: { lines: string[] }) {
 
 // Hero home (modello Wittmore): la foto sale e si ingrandisce sotto il titolo; dove passa, le lettere diventano bianche
 export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
+  const ui = useUi();
   const root = useRef<HTMLElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const white = useRef<HTMLDivElement>(null);
@@ -69,7 +71,7 @@ export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
           </div>
           <div data-foot className="absolute z-3 left-[clamp(16px,1.7%,24px)] right-[clamp(16px,5%,64px)] bottom-[clamp(16px,4%,40px)] flex flex-col items-start gap-6 text-white lg:flex-row lg:justify-between lg:items-end">
             <p className="font-display font-book text-lead max-w-[15em]">{hero.text}</p>
-            <Link href={hero.ctaHref} className="group inline-flex flex-col items-start lg:items-end justify-center min-h-11 font-semibold text-body leading-none text-white">
+            <LocalLink href={hero.ctaHref} className="group inline-flex flex-col items-start lg:items-end justify-center min-h-11 font-semibold text-body leading-none text-white">
               <span className="inline-flex items-start gap-[3px]">
                 {hero.cta}
                 <svg viewBox="0 0 12 12" aria-hidden="true" className="size-[.6em] transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -77,17 +79,17 @@ export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
                 </svg>
               </span>
               <u className="underline decoration-[1.5px] underline-offset-4">{hero.ctaUnderline}</u>
-            </Link>
+            </LocalLink>
           </div>
         </div>
         <div ref={white} aria-hidden="true" className={`absolute inset-x-0 top-(--top) z-3 text-white [clip-path:inset(100%_0_0_0)] ${title}`}>
           <Lines lines={hero.title} />
         </div>
-        <a data-scroll href="#palazzo" aria-label="Scorri alla sezione successiva" className="hidden lg:flex absolute z-3 left-[calc(50%+var(--iw)/2+14px)] top-[calc(var(--top)+var(--fs)*3.4)] flex-col items-center gap-3 text-olive font-bold text-caption">
+        <a data-scroll href="#palazzo" aria-label={ui.scrollNext} className="hidden lg:flex absolute z-3 left-[calc(50%+var(--iw)/2+14px)] top-[calc(var(--top)+var(--fs)*3.4)] flex-col items-center gap-3 text-olive font-bold text-caption">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-6 animate-nudge motion-reduce:animate-none">
             <circle cx="12" cy="12" r="10" /><path d="M12 7v9M8 12.5l4 4 4-4" />
           </svg>
-          <span className="[writing-mode:vertical-rl]">Scroll Down</span>
+          <span className="[writing-mode:vertical-rl]">{ui.scrollDown}</span>
         </a>
       </div>
     </section>

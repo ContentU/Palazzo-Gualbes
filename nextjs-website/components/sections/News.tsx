@@ -4,10 +4,12 @@ import { useState } from "react";
 import Photo from "@/components/ui/Photo";
 import MoreLink from "@/components/ui/MoreLink";
 import Text from "@/components/ui/Text";
+import { useUi } from "@/components/site/LangProvider";
 import type { HomePage } from "@/content/types";
 
 // News: slider a puntini; la foto nuova entra da destra sopra la precedente
 export default function News({ title, lead, link, posts = [] }: HomePage["news"]) {
+  const t = useUi();
   const [cur, setCur] = useState(0);
   const [was, setWas] = useState(-1);
   const go = (k: number) => { if (k === cur) return; setWas(cur); setCur(k); };
@@ -29,7 +31,7 @@ export default function News({ title, lead, link, posts = [] }: HomePage["news"]
                 }`}
               >
                 <h3 className="font-display font-semibold text-h5 leading-none tracking-tight text-balance text-red">{p.title}</h3>
-                <MoreLink href={p.href}>Leggi l&apos;articolo</MoreLink>
+                <MoreLink href={p.href}>{t.readArticle}</MoreLink>
               </div>
             ))}
           </div>
@@ -49,12 +51,12 @@ export default function News({ title, lead, link, posts = [] }: HomePage["news"]
             <p className="mt-2.5 text-caption font-semibold">{posts[cur].meta}</p>
           </div>
         </div>
-        <div role="tablist" aria-label="Articoli" className="flex justify-center gap-1 mt-[clamp(36px,4vw,56px)]">
+        <div role="tablist" aria-label={t.articles} className="flex justify-center gap-1 mt-[clamp(36px,4vw,56px)]">
           {posts.map((_, k) => (
             <button
               key={k}
               role="tab"
-              aria-label={`Articolo ${k + 1}`}
+              aria-label={`${t.article} ${k + 1}`}
               aria-current={k === cur}
               onClick={() => go(k)}
               className="group w-11 h-7 grid place-items-center before:size-1.5 before:rounded-full before:bg-ink before:opacity-22 before:transition-[opacity,scale] before:duration-300 aria-[current=true]:before:opacity-100 aria-[current=true]:before:scale-130"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Photo from "@/components/ui/Photo";
 import Meta from "@/components/ui/Meta";
+import T from "@/components/site/T";
 import type { ArticleBlock } from "@/content/types";
 
 const col = "col-span-full lg:col-[8/19]";
@@ -46,8 +47,8 @@ export default function ArticleBody({ body }: { body: ArticleBlock[] }) {
     <div className="grid grid-cols-24 gap-x-grid px-gutter pt-[clamp(60px,7vw,110px)]">
       {body.map((b, i) => <Block key={i} b={b} />)}
       <div className={`${col} flex gap-5.5 items-center border-t border-ink/16 pt-5 mt-5`}>
-        <Meta>Condividi</Meta>
-        {["WhatsApp", "Facebook", "Copia link"].map((l) => <a key={l} href="#top" className="font-semibold text-caption">{l}</a>)}
+        <Meta><T k="share" /></Meta>
+        {(["WhatsApp", "Facebook", "copyLink"] as const).map((l) => <a key={l} href="#top" className="font-semibold text-caption">{l === "copyLink" ? <T k="copyLink" /> : l}</a>)}
       </div>
     </div>
   );

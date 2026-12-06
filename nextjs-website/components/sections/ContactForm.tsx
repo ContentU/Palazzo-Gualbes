@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import Text from "@/components/ui/Text";
 import { fieldCls, labelCls, inputCls } from "@/components/ui/fields";
+import { useUi } from "@/components/site/LangProvider";
 import type { ContactPage } from "@/content/types";
 
 const sel = `${inputCls} select-arrow pr-5`;
@@ -11,9 +12,10 @@ const sel = `${inputCls} select-arrow pr-5`;
 // Contatti: info + form (prototipo come nella demo: validazione, nessun invio reale fino a Phase 9)
 // apartments: titoli delle suite pubblicate (da Sanity), per la tendina "Appartamento"
 export default function ContactForm({ info, formTitle, formText, apartments }: Pick<ContactPage, "info" | "formTitle" | "formText"> & { apartments: string[] }) {
+  const f = useUi().form;
   const form = useRef<HTMLFormElement>(null);
   const [bad, setBad] = useState<string[]>([]);
-  const [note, setNote] = useState("Ti rispondiamo entro 24 ore.");
+  const [noteKey, setNoteKey] = useState<"reply" | "fixFields">("reply");
   const [sent, setSent] = useState(false);
 
   const submit = (e: FormEvent) => {
@@ -21,7 +23,7 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
     const invalid = [...form.current!.querySelectorAll<HTMLInputElement>("[required]")].filter((i) => !i.checkValidity());
     setBad(invalid.map((i) => i.id));
     if (invalid.length) {
-      setNote("Completa i campi obbligatori e accetta l'informativa.");
+      setNoteKey("fixFields");
       invalid[0].focus();
       return;
     }
@@ -51,24 +53,24 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
         <form ref={form} noValidate onSubmit={submit} className="grid grid-cols-1 lg:grid-cols-2 gap-x-[clamp(18px,2.4vw,36px)] gap-y-[clamp(22px,2.4vw,32px)]">
           {sent ? (
             <div role="status" className="col-span-full bg-ivory p-[clamp(28px,3vw,44px)]">
-              <h3 className="font-display font-semibold text-h6 leading-none tracking-tight text-balance text-red mb-2.5">Grazie, abbiamo ricevuto la tua richiesta.</h3>
-              <p>Ti scriveremo entro un giorno all&apos;indirizzo che ci hai indicato.</p>
+              <h3 className="font-display font-semibold text-h6 leading-none tracking-tight text-balance text-red mb-2.5">{f.thanksTitle}</h3>
+              <p>{f.thanksText}</p>
             </div>
           ) : (
             <>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-nome">Nome e cognome</label><input className={cls("f-nome")} id="f-nome" name="nome" required autoComplete="name" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-mail">Email</label><input className={cls("f-mail")} id="f-mail" name="email" type="email" required autoComplete="email" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-tel">Telefono (facoltativo)</label><input className={inputCls} id="f-tel" name="tel" type="tel" autoComplete="tel" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-apt">Appartamento</label>
-                <select className={sel} id="f-apt" name="apt"><option>Nessuna preferenza</option>{apartments.map((a) => <option key={a}>{a}</option>)}</select></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-in">Arrivo</label><input className={inputCls} id="f-in" name="arrivo" type="date" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-out">Partenza</label><input className={inputCls} id="f-out" name="partenza" type="date" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-osp">Ospiti</label>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-nome">{f.name}</label><input className={cls("f-nome")} id="f-nome" name="nome" required autoComplete="name" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-mail">{f.email}</label><input className={cls("f-mail")} id="f-mail" name="email" type="email" required autoComplete="email" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-tel">{f.phone}</label><input className={inputCls} id="f-tel" name="tel" type="tel" autoComplete="tel" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-apt">{f.apartment}</label>
+                <select className={sel} id="f-apt" name="apt"><option>{f.noPreference}</option>{apartments.map((a) => <option key={a}>{a}</option>)}</select></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-in">{f.arrival}</label><input className={inputCls} id="f-in" name="arrivo" type="date" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-out">{f.departure}</label><input className={inputCls} id="f-out" name="partenza" type="date" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-osp">{f.guests}</label>
                 <select className={sel} id="f-osp" name="ospiti" defaultValue="2">{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-mot">Motivo del viaggio</label>
-                <select className={sel} id="f-mot" name="motivo"><option>Vacanza</option><option>Lavoro</option><option>Occasione speciale</option><option>Soggiorno lungo</option></select></div>
-              <div className={`${fieldCls} col-span-full`}><label className={labelCls} htmlFor="f-msg">Messaggio</label>
-                <textarea className={`${inputCls} resize-y min-h-30`} id="f-msg" name="msg" rows={4} placeholder="Raccontaci il tuo viaggio: orari di arrivo, richieste, esigenze particolari." /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-mot">{f.reason}</label>
+                <select className={sel} id="f-mot" name="motivo">{f.reasons.map((r) => <option key={r}>{r}</option>)}</select></div>
+              <div className={`${fieldCls} col-span-full`}><label className={labelCls} htmlFor="f-msg">{f.message}</label>
+                <textarea className={`${inputCls} resize-y min-h-30`} id="f-msg" name="msg" rows={4} placeholder={f.messagePlaceholder} /></div>
               <label className="col-span-full flex gap-3 items-start text-caption leading-[1.4] cursor-pointer">
                 <input
                   type="checkbox"
@@ -76,11 +78,11 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
                   id="f-priv"
                   className="appearance-none flex-[0_0_18px] size-4.5 mt-px border border-ink rounded-none grid place-items-center cursor-pointer checked:bg-olive checked:border-olive checked:after:content-[''] checked:after:w-2 checked:after:h-1 checked:after:border-ivory checked:after:border-l-[1.6px] checked:after:border-b-[1.6px] checked:after:-translate-y-px checked:after:-rotate-45"
                 />{" "}
-                <span>Ho letto l&apos;<a href="#top" className="underline">informativa sulla privacy</a> e acconsento al trattamento dei dati per ricevere una risposta.</span>
+                <span>{f.consentBefore}<a href="#top" className="underline">{f.consentLink}</a>{f.consentAfter}</span>
               </label>
               <div className="col-span-full flex justify-between items-center gap-5 flex-wrap">
-                <span className="text-caption text-ink/60">{note}</span>
-                <Button type="submit">Invia richiesta</Button>
+                <span className="text-caption text-ink/60">{f[noteKey]}</span>
+                <Button type="submit">{f.submit}</Button>
               </div>
             </>
           )}

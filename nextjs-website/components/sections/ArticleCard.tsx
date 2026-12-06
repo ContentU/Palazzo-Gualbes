@@ -1,4 +1,5 @@
-import Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
+import T from "@/components/site/T";
 import Photo from "@/components/ui/Photo";
 import Meta from "@/components/ui/Meta";
 import MoreLink from "@/components/ui/MoreLink";
@@ -8,7 +9,7 @@ import type { Article } from "@/content/types";
 // .card del Journal; offset della colonna centrale tolto quando i filtri sono attivi
 export default function ArticleCard({ article, category, hidden, filtered }: { article: Article; category: string; hidden?: boolean; filtered?: boolean }) {
   return (
-    <Link
+    <LocalLink
       href={articleHref(article)}
       data-card
       className={`group grid gap-3.5 content-start ${hidden ? "hidden" : ""} ${filtered ? "" : "sm:max-lg:even:mt-[50px] lg:nth-[3n+2]:mt-[clamp(0px,6vw,90px)]"}`}
@@ -17,7 +18,7 @@ export default function ArticleCard({ article, category, hidden, filtered }: { a
       <Meta strong={category}>{article.date}</Meta>
       <h3 className="font-display font-semibold text-h6 tracking-tight text-balance text-red">{article.title}</h3>
       <p className="text-caption max-w-[34em]">{article.excerpt}</p>
-      <MoreLink>Leggi l&apos;articolo</MoreLink>
-    </Link>
+      <MoreLink><T k="readArticle" /></MoreLink>
+    </LocalLink>
   );
 }

@@ -29,7 +29,7 @@ export const rooms: RoomsPage = {
     {
       title: "Suite Deluxe",
       specs: ["Due camere matrimoniali, ambienti da condividere e una terrazza privata di 25 m² con vista sulla cupola del Teatro Massimo.", "Fino a cinque ospiti."],
-      cta: { label: "Scopri l'appartamento", href: "/camere/family-suite" },
+      cta: { label: "Scopri l'appartamento", href: "/camere/suite-deluxe" },
       big: foto("famCameraPietra22"),
       small: foto("famTerrazza02"),
     },

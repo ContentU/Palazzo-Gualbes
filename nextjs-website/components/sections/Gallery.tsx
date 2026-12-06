@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Photo from "@/components/ui/Photo";
 import { reduceMotion } from "@/lib/motion";
+import { useUi } from "@/components/site/LangProvider";
 import type { Img } from "@/content/types";
 
 // Ritmo delle foto: .g1 / .g2 / .g3
@@ -17,6 +18,7 @@ const sqb =
 
 // Galleria scheda suite: trascinamento con inerzia, frecce, contatore, tastiera
 export default function Gallery({ images }: { images: Img[] }) {
+  const ui = useUi();
   const gt = useRef<HTMLDivElement>(null);
   const [state, setState] = useState({ k: 0, p: 0, atStart: true, atEnd: false });
   const [drag, setDrag] = useState(false);
@@ -104,10 +106,10 @@ export default function Gallery({ images }: { images: Img[] }) {
           <i className="block size-full bg-ink origin-left transition-transform duration-300 ease-out" style={{ transform: `scaleX(${Math.max(0.08, state.p)})` }} />
         </div>
         <div className="flex gap-2">
-          <button className={sqb} aria-label="Foto precedente" disabled={state.atStart} onClick={() => step(-1)}>
+          <button className={sqb} aria-label={ui.prevPhoto} disabled={state.atStart} onClick={() => step(-1)}>
             <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
           </button>
-          <button className={sqb} aria-label="Foto successiva" disabled={state.atEnd} onClick={() => step(1)}>
+          <button className={sqb} aria-label={ui.nextPhoto} disabled={state.atEnd} onClick={() => step(1)}>
             <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
           </button>
         </div>

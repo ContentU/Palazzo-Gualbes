@@ -10,11 +10,11 @@ export const suiteCard: SuiteCard = {
   href: "/camere/suite",
   linkLabel: "Scopri la Suite",
 };
-export const familySuiteCard: SuiteCard = {
+export const suiteDeluxeCard: SuiteCard = {
   title: "Suite Deluxe",
   text: "Due camere matrimoniali, ambienti da condividere e una terrazza privata di 25 m² con vista sulla cupola del Teatro Massimo. Fino a cinque ospiti.",
   image: foto("famCucina"),
-  href: "/camere/family-suite",
+  href: "/camere/suite-deluxe",
   linkLabel: "Scopri la Suite Deluxe",
 };
 // Appartamento 14 e Appartamento 4: schede incomplete, non pubblicare (testi V1)
@@ -35,7 +35,7 @@ const services = {
 
 export const suites: Suite[] = [
   {
-    slug: "family-suite",
+    slug: "suite-deluxe",
     seo: {
       title: "Suite Deluxe con terrazza a Palermo",
       description: "Suite Deluxe di 88 m² a Palermo per cinque ospiti, con due camere matrimoniali e terrazza privata di 25 m².",
@@ -113,7 +113,7 @@ export const suites: Suite[] = [
     },
     others: others(
       "Ogni appartamento di Palazzo Gualbes offre spazi e caratteristiche differenti. Scopri le altre soluzioni e trova quella più adatta al tuo soggiorno.",
-      [familySuiteCard],
+      [suiteDeluxeCard],
       foto("famCucina"),
     ),
   },

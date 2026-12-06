@@ -1,4 +1,5 @@
-import Link from "next/link";
+import type Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
 import type { ComponentProps } from "react";
 
 const base =
@@ -20,6 +21,6 @@ type Props = { variant?: keyof typeof variants; className?: string } & (
 
 export default function Button({ variant = "primary", className = "", ...props }: Props) {
   const cls = `${base} ${variants[variant]} ${className}`;
-  if (props.href !== undefined) return <Link {...props} className={cls} />;
+  if (props.href !== undefined) return <LocalLink {...props} className={cls} />;
   return <button {...(props as ComponentProps<"button">)} className={cls} />;
 }

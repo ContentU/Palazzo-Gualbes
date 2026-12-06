@@ -1,14 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import Button from "@/components/ui/Button";
 import Menu from "./Menu";
+import LangSwitch from "./LangSwitch";
+import { useUi } from "./LangProvider";
 import type { SiteSettings } from "@/content/types";
 
-export default function Header({ site }: { site: SiteSettings }) {
+export default function Header({ site, englishPaths }: { site: SiteSettings; englishPaths: string[] }) {
+  const t = useUi();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
@@ -52,19 +55,19 @@ export default function Header({ site }: { site: SiteSettings }) {
             className="group justify-self-start size-11 grid content-center gap-1.5 text-olive"
             aria-expanded={open}
             aria-controls="menu"
-            aria-label="Apri il menu"
+            aria-label={t.openMenu}
             onClick={() => setMenu(true)}
           >
             {[0, 1, 2].map((i) => (
               <i key={i} className={`block w-6 h-0.5 bg-current transition-transform duration-300 ease-out ${i === 1 ? "group-hover:translate-x-[5px]" : ""}`} />
             ))}
           </button>
-          <Link href="/" aria-label="Palazzo Gualbes, torna all'inizio">
+          <LocalLink href="/" aria-label={t.homeAria}>
             <Image src="/logo.svg" alt="Palazzo Gualbes Design Apartments" width={274} height={49} priority className="h-[26px] lg:h-[clamp(30px,3.6vw,49px)] w-auto" />
-          </Link>
+          </LocalLink>
           <div className="justify-self-end flex items-center gap-[clamp(12px,3vw,40px)]">
-            <span className="hidden lg:inline font-semibold text-small text-olive">Italiano</span>
-            <Button variant="header" href={site.bookHref}>Prenota</Button>
+            <LangSwitch englishPaths={englishPaths} />
+            <Button variant="header" href={site.bookHref}>{t.book}</Button>
           </div>
         </div>
       </header>

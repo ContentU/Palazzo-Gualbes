@@ -1,11 +1,12 @@
-import Link from "next/link";
 import Image from "next/image";
+import LocalLink from "@/components/site/LocalLink";
+import T from "@/components/site/T";
 import type { SiteSettings } from "@/content/types";
 
 const u = "transition-colors hover:text-red";
 
 function FLink({ href, children }: { href: string; children: string }) {
-  return href.startsWith("/") ? <Link className={u} href={href}>{children}</Link> : <a className={u} href={href}>{children}</a>;
+  return href.startsWith("/") ? <LocalLink className={u} href={href}>{children}</LocalLink> : <a className={u} href={href}>{children}</a>;
 }
 
 const icons: Record<string, React.ReactNode> = {
@@ -28,15 +29,15 @@ export default function Footer({ site }: { site: SiteSettings }) {
     <footer className="px-edge pt-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-[clamp(0px,.9vw,12px)] pb-[clamp(28px,2.6vw,36px)] border-b border-logo">
         <div>
-          <h3 className={h3}><Link href="/contatti">Contatti</Link></h3>
+          <h3 className={h3}><LocalLink href="/contatti"><T k="contacts" /></LocalLink></h3>
           <ul className="text-caption"><li>{site.email}</li><li>{site.phone.label}</li></ul>
         </div>
         <div>
-          <h3 className={h3}>Indirizzo</h3>
+          <h3 className={h3}><T k="address" /></h3>
           <ul className="text-caption"><li>{site.street}</li><li>{site.city}</li></ul>
         </div>
         <div>
-          <h3 className={h3}>Seguici</h3>
+          <h3 className={h3}><T k="follow" /></h3>
           <ul className="text-caption">{site.social.map((s) => <li key={s.label}>{s.label}</li>)}</ul>
         </div>
       </div>
