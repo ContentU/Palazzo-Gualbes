@@ -45,14 +45,14 @@ function theme(root: ParentNode, observer: MutationObserver) {
 export default function BookingBar() {
   const lang = useLang();
   const ui = useUi();
-  const section = useRef<HTMLElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
   // il widget (Beddy + Stripe, circa 1 MB di JavaScript) si scarica solo quando la barra sta per entrare nella finestra:
   // così non pesa sul caricamento iniziale della home
   const [near, setNear] = useState(false);
   useEffect(() => {
-    const el = section.current;
+    const el = holder.current;
     if (!el || !("IntersectionObserver" in window)) return setNear(true);
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "800px 0px" });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "50px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -67,12 +67,15 @@ export default function BookingBar() {
   }, []);
 
   return (
-    <section ref={section} aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
+    <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
       {near && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
-      {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
-      <Fragment key={lang}>
-        <beddy-bar lang={lang} widgetcode={BEDDY_WIDGET} />
-      </Fragment>
+      {/* si osserva questo contenitore (sotto il margine alto della sezione), non la sezione: così la barra non conta come "vicina" già all'apertura */}
+      <div ref={holder}>
+        {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
+        <Fragment key={lang}>
+          <beddy-bar lang={lang} widgetcode={BEDDY_WIDGET} />
+        </Fragment>
+      </div>
     </section>
   );
 }
