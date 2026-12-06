@@ -112,6 +112,8 @@
     font-variation-settings: "opsz" 14;
   }
   :focus-visible { outline: 2px solid var(--color-olive); outline-offset: 4px }
+  /* sezioni scure (Experience, Suite in rosso): l'anello olive lì non si vede, usiamo l'avorio */
+  :is(.bg-night, .bg-red, .bg-olive, .bg-olive-deep) :focus-visible { outline-color: var(--color-ivory) }
   img { display: block; max-width: 100% }
 }
 
