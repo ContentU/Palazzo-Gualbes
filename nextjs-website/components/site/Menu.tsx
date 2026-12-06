@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
+import { useUi } from "./LangProvider";
 import Image from "next/image";
 import type { RefObject } from "react";
 import Button from "@/components/ui/Button";
@@ -12,10 +13,11 @@ const info = "inline bg-underline bg-[length:0_1px] transition-[background-size]
 const label = "block font-display font-semibold text-micro tracking-caps uppercase opacity-70 mb-0.5";
 
 export default function Menu({ site, open, closeRef, onClose }: Props) {
+  const t = useUi();
   return (
     <nav
       id="menu"
-      aria-label="Menu principale"
+      aria-label={t.mainMenu}
       className={`fixed inset-0 z-60 bg-white grid grid-cols-1 grid-rows-[1fr_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:grid-rows-1 motion-reduce:transition-none ${
         open
           ? "visible [clip-path:inset(0)] [transition:clip-path_.8s_var(--ease-in-out),visibility_0s]"
@@ -26,7 +28,7 @@ export default function Menu({ site, open, closeRef, onClose }: Props) {
         <button
           ref={closeRef}
           className="group absolute top-[calc(28px+env(safe-area-inset-top,0px))] left-edge size-11 grid place-items-center text-olive"
-          aria-label="Chiudi il menu"
+          aria-label={t.closeMenu}
           onClick={onClose}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6.5 transition-transform duration-300 ease-out group-hover:rotate-90">
@@ -36,14 +38,14 @@ export default function Menu({ site, open, closeRef, onClose }: Props) {
         <ul className="group/list grid gap-[.35em] font-display font-extrabold leading-none tracking-tight text-balance">
           {site.menu.map((l, i) => (
             <li key={l.href} className="overflow-hidden">
-              <Link
+              <LocalLink
                 href={l.href}
                 onClick={onClose}
                 style={{ transitionDelay: open ? `${0.22 + i * 0.05}s` : undefined }}
                 className={`inline-block text-h4 leading-[1.3] text-red [transition:transform_.9s_var(--ease-out),opacity_.25s_ease] group-hover/list:opacity-35 hover:opacity-100! motion-reduce:translate-none motion-reduce:transition-none ${open ? "" : "translate-y-[110%]"}`}
               >
                 {l.label}
-              </Link>
+              </LocalLink>
             </li>
           ))}
         </ul>
@@ -57,11 +59,11 @@ export default function Menu({ site, open, closeRef, onClose }: Props) {
           style={{ transitionDelay: open ? ".45s" : undefined }}
         >
           <ul className="grid gap-3 text-caption">
-            <li><span className={label}>Indirizzo</span>{site.street} · {site.city}</li>
-            <li><span className={label}>Telefono</span><a className={info} href={site.phone.href}>{site.phone.label}</a></li>
-            <li><span className={label}>Email</span><a className={info} href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><span className={label}>{t.address}</span>{site.street} · {site.city}</li>
+            <li><span className={label}>{t.phone}</span><a className={info} href={site.phone.href}>{site.phone.label}</a></li>
+            <li><span className={label}>{t.email}</span><a className={info} href={`mailto:${site.email}`}>{site.email}</a></li>
           </ul>
-          <Button href={site.bookHref} onClick={onClose} className="flex-none">Prenota</Button>
+          <Button href={site.bookHref} onClick={onClose} className="flex-none">{t.book}</Button>
         </div>
       </div>
     </nav>

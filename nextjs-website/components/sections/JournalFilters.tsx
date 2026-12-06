@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import ArticleCard from "./ArticleCard";
 import { gridCls } from "./ArticleGrid";
 import { gsap, ScrollTrigger, reduceMotion } from "@/lib/motion";
+import { useUi } from "@/components/site/LangProvider";
 import type { Article, Category } from "@/content/types";
 
 const btn =
@@ -11,6 +12,7 @@ const btn =
 
 // Journal: filtri per categoria (aria-pressed) sopra l'articolo in evidenza e la griglia
 export default function JournalFilters({ categories, articles, featured }: { categories: Category[]; articles: Article[]; featured: React.ReactNode }) {
+  const t = useUi();
   const [f, setF] = useState("all");
   const grid = useRef<HTMLElement>(null);
   const cat = (slug: string) => categories.find((c) => c.slug === slug)?.title ?? slug;
@@ -27,8 +29,8 @@ export default function JournalFilters({ categories, articles, featured }: { cat
 
   return (
     <>
-      <div role="group" aria-label="Filtra per categoria" className="flex flex-wrap gap-[clamp(18px,2.6vw,40px)] mx-gutter pb-4.5 border-b border-ink/16">
-        {[{ slug: "all", title: "Tutti" }, ...categories].map((c) => (
+      <div role="group" aria-label={t.filterByCategory} className="flex flex-wrap gap-[clamp(18px,2.6vw,40px)] mx-gutter pb-4.5 border-b border-ink/16">
+        {[{ slug: "all", title: t.all }, ...categories].map((c) => (
           <button key={c.slug} type="button" aria-pressed={f === c.slug} onClick={() => choose(c.slug)} className={btn}>{c.title}</button>
         ))}
       </div>

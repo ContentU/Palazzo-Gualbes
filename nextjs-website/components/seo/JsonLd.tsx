@@ -1,5 +1,6 @@
 import type { Article, SiteSettings, Suite } from "@/content/types";
 import { absoluteUrl } from "@/lib/seo";
+import { DEFAULT_LANG, IN_LANGUAGE, localizePath, ui, type Lang } from "@/lib/i18n";
 
 const HOTEL_ID = absoluteUrl("/#hotel");
 
@@ -11,7 +12,8 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialized }} />;
 }
 
-export function hotelSchema(site: SiteSettings): Record<string, unknown> {
+// Un solo "Hotel" (stesso @id) con url, descrizione e lingua della pagina che lo mostra
+export function hotelSchema(site: SiteSettings, lang: Lang = DEFAULT_LANG): Record<string, unknown> {
   const social = site.social
     .map((item) => item.href)
     .filter((href) => /^https:\/\//.test(href) && !/^https:\/\/(www\.)?(instagram|facebook)\.com\/?$/.test(href));
@@ -20,8 +22,9 @@ export function hotelSchema(site: SiteSettings): Record<string, unknown> {
     "@type": "Hotel",
     "@id": HOTEL_ID,
     name: "Palazzo Gualbes",
-    url: absoluteUrl("/"),
-    description: "Appartamenti di design in un palazzo storico nel centro di Palermo.",
+    url: absoluteUrl(localizePath("/", lang)),
+    description: ui[lang].hotelDescription,
+    inLanguage: IN_LANGUAGE[lang],
     address: {
       "@type": "PostalAddress",
       streetAddress: site.street,
@@ -36,8 +39,8 @@ export function hotelSchema(site: SiteSettings): Record<string, unknown> {
   };
 }
 
-export function roomSchema(suite: Suite): Record<string, unknown> {
-  const pageUrl = absoluteUrl(`/camere/${encodeURIComponent(suite.slug)}`);
+export function roomSchema(suite: Suite, lang: Lang = DEFAULT_LANG): Record<string, unknown> {
+  const pageUrl = absoluteUrl(localizePath(`/camere/${encodeURIComponent(suite.slug)}`, lang));
   return {
     "@context": "https://schema.org",
     "@type": "HotelRoom",
@@ -45,13 +48,14 @@ export function roomSchema(suite: Suite): Record<string, unknown> {
     name: suite.title,
     description: suite.text,
     url: pageUrl,
+    inLanguage: IN_LANGUAGE[lang],
     ...(suite.cover?.src ? { image: [suite.cover.src] } : {}),
     containedInPlace: { "@id": HOTEL_ID },
   };
 }
 
-export function articleSchema(article: Article): Record<string, unknown> {
-  const pageUrl = absoluteUrl(`/journal/${encodeURIComponent(article.slug)}`);
+export function articleSchema(article: Article, lang: Lang = DEFAULT_LANG): Record<string, unknown> {
+  const pageUrl = absoluteUrl(localizePath(`/journal/${encodeURIComponent(article.slug)}`, lang));
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -59,7 +63,7 @@ export function articleSchema(article: Article): Record<string, unknown> {
     headline: article.title,
     description: article.lead || article.excerpt,
     url: pageUrl,
-    inLanguage: "it-IT",
+    inLanguage: IN_LANGUAGE[lang],
     ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
     ...(article.cover?.src ? { image: [article.cover.src] } : {}),
     publisher: { "@id": HOTEL_ID },

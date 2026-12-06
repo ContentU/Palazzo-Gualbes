@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BOOKING_HREF } from "@/content/site";
+import { useUi } from "./LangProvider";
 
 const BEDDY_ORIGIN = new URL(BOOKING_HREF).origin;
 
 // I pulsanti "Prenota" sono normali link al booking engine Beddy (senza JS aprono la pagina Beddy):
 // qui intercettiamo il clic e apriamo il motore in una finestra sul sito, come fa la barra Beddy.
 export default function BookingDialog() {
+  const ui = useUi();
   const dialog = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState<string | null>(null);
 
@@ -27,14 +29,14 @@ export default function BookingDialog() {
   return (
     <dialog
       ref={dialog}
-      aria-label="Prenota il tuo soggiorno"
+      aria-label={ui.bookDialog}
       onClose={() => setSrc(null)}
       className="m-0 size-full max-h-none max-w-none bg-white p-0 backdrop:bg-ink/60"
     >
-      {src && <iframe src={src} title="Booking engine Palazzo Gualbes" className="block size-full border-0" />}
+      {src && <iframe src={src} title={ui.bookingFrame} className="block size-full border-0" />}
       <button
         autoFocus
-        aria-label="Chiudi la prenotazione"
+        aria-label={ui.closeBooking}
         onClick={() => dialog.current?.close()}
         className="group absolute top-0 right-4 size-11 grid place-items-center bg-olive text-ivory hover:bg-olive-deep transition-colors"
       >

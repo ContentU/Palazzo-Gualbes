@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: { loader: "custom", loaderFile: "./lib/image-loader.ts" },
+  // vecchio slug della Suite Deluxe (era family-suite): i link già in giro continuano a funzionare
+  async redirects() {
+    return [
+      { source: "/camere/family-suite", destination: "/camere/suite-deluxe", permanent: true },
+      { source: "/en/camere/family-suite", destination: "/en/camere/suite-deluxe", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

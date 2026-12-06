@@ -1,8 +1,9 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { BEDDY_WIDGET } from "@/content/site";
+import { useLang, useUi } from "@/components/site/LangProvider";
 
 // Beddy imposta i suoi colori/font con `*{--…Customize}` dentro i propri shadow root: da fuori non si sovrascrivono,
 // quindi iniettiamo questo foglio in ogni shadow root Beddy (barra + popup come il calendario, che si aprono in <body>).
@@ -42,6 +43,8 @@ function theme(root: ParentNode, observer: MutationObserver) {
 
 // Barra di ricerca Beddy: al "Cerca" porta al booking engine (URL di destinazione impostato nel pannello Beddy)
 export default function BookingBar() {
+  const lang = useLang();
+  const ui = useUi();
   useEffect(() => {
     // il root del nodo cambiato è il document o uno shadow root Beddy: lì possono comparire nuovi host
     const observer = new MutationObserver((records) =>
@@ -53,9 +56,12 @@ export default function BookingBar() {
   }, []);
 
   return (
-    <section aria-label="Verifica disponibilità" className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
+    <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
       <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />
-      <beddy-bar lang="it" widgetcode={BEDDY_WIDGET} />
+      {/* key: il widget legge la lingua all'avvio, quindi si ricrea se la pagina cambia lingua */}
+      <Fragment key={lang}>
+        <beddy-bar lang={lang} widgetcode={BEDDY_WIDGET} />
+      </Fragment>
     </section>
   );
 }

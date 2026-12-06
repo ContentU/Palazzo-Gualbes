@@ -2,7 +2,7 @@ import type { HomePage } from "./types";
 import { foto } from "./foto";
 import { demo } from "./demo";
 import { BOOKING_HREF } from "./site";
-import { familySuiteCard, suiteCard } from "./suites";
+import { suiteDeluxeCard, suiteCard } from "./suites";
 
 const p = (...paras: string[]) => paras.join("\n\n");
 
@@ -36,7 +36,7 @@ export const home: HomePage = {
     cta: { label: "Scopri gli appartamenti", href: "/camere" },
     asideText: "Ogni appartamento ha una propria identità. Spazi, materiali e soluzioni su misura danno forma ad ambienti pensati per soggiornare a Palermo in coppia, in famiglia o con gli amici.",
     // Appartamento 14 e Appartamento 4: card da aggiungere quando le schede saranno complete
-    suites: [suiteCard, familySuiteCard],
+    suites: [suiteCard, suiteDeluxeCard],
   },
   services: {
     title: "Attenzioni che fanno sentire a casa",

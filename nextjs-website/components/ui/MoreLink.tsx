@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LocalLink from "@/components/site/LocalLink";
 import type { ReactNode } from "react";
 
 // .more: "Scopri di più" con sottolineatura che si ritira al passaggio
@@ -28,5 +28,5 @@ export default function MoreLink({ href, children, className = "", external, fad
   if (!href) return <span {...p}>{inner}</span>;
   if (external) return <a href={href} target="_blank" rel="noopener" {...p}>{inner}</a>;
   if (!href.startsWith("/")) return <a href={href} {...p}>{inner}</a>;
-  return <Link href={href} {...p}>{inner}</Link>;
+  return <LocalLink href={href} {...p}>{inner}</LocalLink>;
 }
