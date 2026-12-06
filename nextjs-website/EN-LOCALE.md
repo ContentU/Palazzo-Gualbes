@@ -40,8 +40,8 @@ Controlla anche che i link dentro le sezioni (es. le card delle suite) puntino a
 
 ```
 cd nextjs-website
-npx -y tsx --env-file=.env.local scripts/slug-suite-deluxe.ts          # anteprima, non scrive nulla
-npx -y tsx --env-file=.env.local scripts/slug-suite-deluxe.ts --apply  # copia in scripts/backup/, poi applica
+npx -y tsx --env-file=.env.local scripts/slug-suite-deluxe.mts          # anteprima, non scrive nulla
+npx -y tsx --env-file=.env.local scripts/slug-suite-deluxe.mts --apply  # copia in scripts/backup/, poi applica
 ```
 Cambia solo lo slug della suite e i link interni; elenca i testi che contengono ancora "Family Suite" per rivederli a mano.
 
