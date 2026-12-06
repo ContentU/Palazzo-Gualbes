@@ -36,7 +36,7 @@ Controlla anche che i link dentro le sezioni (es. le card delle suite) puntino a
 
 ## Slug Suite Deluxe
 `family-suite` → `suite-deluxe` in `content/*.ts`, con redirect permanente `/camere/family-suite` → `/camere/suite-deluxe` (anche sotto `/en`) in `next.config.ts`.
-**I dati su Sanity vanno aggiornati con lo script** (dopo il deploy di questo branch, così il redirect è già attivo):
+**I dati su Sanity vanno aggiornati con lo script** (**subito dopo** il deploy di questo branch; finché lo slug su Sanity non cambia, il redirect porta a un 404. Dopo `--apply` aggiorna la cache con il webhook o con "Clear cache and deploy"):
 
 ```
 cd nextjs-website
