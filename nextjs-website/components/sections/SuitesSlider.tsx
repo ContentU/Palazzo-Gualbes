@@ -54,9 +54,15 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
             className="hidden lg:block absolute z-0 left-[calc(var(--h)*.9)] right-[30vw] top-[calc(var(--h)*.628)] h-px bg-white/85 origin-left after:absolute after:-right-px after:-top-1 after:size-[9px] after:border-t after:border-r after:border-white after:rotate-45"
           />
           <div className="relative z-1 flex flex-col w-full px-5 lg:px-0 lg:flex-row lg:flex-[0_0_100vw] lg:w-screen lg:items-start lg:pl-[clamp(20px,2.1vw,29px)]">
-            <div className="relative z-1 flex-none w-full aspect-[1.3865] [container-type:inline-size] lg:aspect-auto lg:w-[calc(var(--h)*1.3865)] lg:h-(--h)">
+            {/* da mobile il titolo sta sopra la foto, non sovrapposto (richiesta cliente 11/12) */}
+            <h2 className="lg:hidden mb-6 font-display font-black text-h2 leading-none tracking-tight text-white">
+              {coverTitle.map((l, i) => (
+                <span key={i} className="line-mask"><span data-cover-line className="block">{l}</span></span>
+              ))}
+            </h2>
+            <div className="relative z-1 flex-none -mx-5 w-[calc(100%+40px)] aspect-[1.3865] [container-type:inline-size] lg:mx-0 lg:aspect-auto lg:w-[calc(var(--h)*1.3865)] lg:h-(--h)">
               <Photo {...coverImage} sizes="(min-width: 901px) 75vw, 100vw" className="absolute! inset-0 bg-surface" />
-              <h2 className="absolute left-[4.6cqw] top-[9.1cqw] text-[length:12.7cqw] lg:left-[calc(var(--h)*.064)] lg:top-[calc(var(--h)*.126)] lg:text-[length:calc(var(--h)*.176)] font-display font-black leading-none tracking-tight text-red">
+              <h2 className="hidden lg:block absolute lg:left-[calc(var(--h)*.064)] lg:top-[calc(var(--h)*.126)] lg:text-[length:calc(var(--h)*.176)] font-display font-black leading-none tracking-tight text-red">
                 {coverTitle.map((l, i) => (
                   <span key={i} className="line-mask"><span data-cover-line className="block">{l}</span></span>
                 ))}
@@ -74,7 +80,7 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
           {suites.map((s) => (
             <div key={s.title} className="relative z-1 flex w-full px-5 lg:px-0 lg:flex-[0_0_100vw] lg:w-screen lg:items-start lg:pl-[clamp(20px,4vw,60px)] lg:pr-[clamp(20px,5vw,72px)]">
               <article className="relative z-1 flex-none flex flex-col w-full gap-6 lg:w-auto lg:flex-row lg:items-start lg:gap-0">
-                <Photo {...s.image} px sizes="(min-width: 901px) 58vw, 100vw" className="flex-none w-full aspect-[1.3865] lg:aspect-auto lg:h-(--h) lg:w-[min(calc(var(--h)*1.3865),58vw)]" />
+                <Photo {...s.image} px sizes="(min-width: 901px) 58vw, 100vw" className="flex-none -mx-5 w-[calc(100%+40px)] max-w-none lg:mx-0 aspect-[1.3865] lg:aspect-auto lg:h-(--h) lg:w-[min(calc(var(--h)*1.3865),58vw)]" />
                 <div className="flex flex-col items-start gap-4.5 lg:gap-0 lg:flex-1 lg:max-w-[36vw] lg:h-(--h) lg:pl-[calc(var(--h)*.06)] lg:pt-[calc(var(--h)*.3)] lg:pb-[calc(var(--h)*.05)]">
                   <h3 className="font-display font-extrabold text-h3 lg:text-[length:calc(var(--h)*.135)] leading-none tracking-tight text-balance text-white">{s.title}</h3>
                   <p className="max-w-[20em] text-[length:clamp(15px,calc(var(--h)*.0298),22px)] leading-[1.27] lg:mt-auto lg:mb-[calc(var(--h)*.06)]">{s.text}</p>
