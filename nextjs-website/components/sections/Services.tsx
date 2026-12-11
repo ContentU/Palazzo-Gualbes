@@ -40,7 +40,7 @@ export default function Services({ title, text, link, a, b, c, split: wantSplit,
         ) : flower ? (
           <Image data-rot src="/images/fiore-rosso.webp" alt="" width={600} height={600} className="col-[2/9] mt-10 w-full max-w-[220px] h-auto aspect-square object-contain lg:col-[5/10] lg:row-3 lg:self-center lg:mt-0" />
         ) : null}
-        <Photo {...c} ratio="aspect-portrait" par={-16} reveal sizes="(min-width: 901px) 26vw, 50vw" className="col-[13/-1] mt-10 lg:col-[19/-1] lg:row-3 lg:mt-5" />
+        <Photo {...c} ratio="aspect-portrait" par={-16} reveal bleed sizes="(min-width: 901px) 26vw, 100vw" className="col-span-full mt-10 lg:col-[19/-1] lg:row-3 lg:mt-5" />
       </div>
     </section>
   );

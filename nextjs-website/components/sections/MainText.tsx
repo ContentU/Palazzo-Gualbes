@@ -27,7 +27,7 @@ export default function MainText({ title, text, link, big, small, tiny, accent, 
             <span data-slide="8" className="block pl-[.9em] font-book italic lowercase text-[length:clamp(2.6rem,12vw,8rem)]">{accent[1]}</span>
           </p>
         )}
-        <Photo {...tiny} ratio="aspect-portrait" par={-18} reveal sizes="(min-width: 901px) 26vw, 50vw" className="col-[13/-1] mt-10 lg:col-[18/-1] lg:row-3 lg:mt-[clamp(-40px,-1vw,0px)]" />
+        <Photo {...tiny} ratio="aspect-portrait" par={-18} reveal bleed sizes="(min-width: 901px) 26vw, 100vw" className="col-span-full mt-10 lg:col-[18/-1] lg:row-3 lg:mt-[clamp(-40px,-1vw,0px)]" />
       </div>
       {children}
     </section>
