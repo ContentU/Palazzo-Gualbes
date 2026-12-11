@@ -62,7 +62,8 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
             </h2>
             <div className="relative z-1 flex-none -mx-5 w-[calc(100%+40px)] aspect-[1.3865] [container-type:inline-size] lg:mx-0 lg:aspect-auto lg:w-[calc(var(--h)*1.3865)] lg:h-(--h)">
               <Photo {...coverImage} sizes="(min-width: 901px) 75vw, 100vw" className="absolute! inset-0 bg-surface" />
-              <h2 className="hidden lg:block absolute lg:left-[calc(var(--h)*.064)] lg:top-[calc(var(--h)*.126)] lg:text-[length:calc(var(--h)*.176)] font-display font-black leading-none tracking-tight text-red">
+              <div aria-hidden="true" className="hidden lg:block absolute inset-0 bg-linear-to-br from-black/45 via-black/20 to-black/10" />
+              <h2 className="hidden lg:block absolute lg:left-[calc(var(--h)*.064)] lg:top-[calc(var(--h)*.126)] lg:text-[length:calc(var(--h)*.176)] font-display font-black leading-none tracking-tight text-white">
                 {coverTitle.map((l, i) => (
                   <span key={i} className="line-mask"><span data-cover-line className="block">{l}</span></span>
                 ))}

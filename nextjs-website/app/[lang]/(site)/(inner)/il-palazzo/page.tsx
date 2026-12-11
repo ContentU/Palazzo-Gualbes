@@ -1,3 +1,4 @@
+import { accents } from "@/lib/i18n";
 import type { Metadata } from "next";
 import AboutHero from "@/components/sections/AboutHero";
 import AboutText from "@/components/sections/AboutText";
@@ -21,7 +22,7 @@ export default async function IlPalazzo({ params }: PageProps<"/[lang]/il-palazz
   return (
     <>
       <AboutHero {...about.hero} />
-      <AboutText {...about.text} />
+      <AboutText {...about.text} accent={accents[lang].palazzo} />
       <Leaves {...about.leaves} />
       <Services {...about.welcome} />
       <InfoBlock {...about.info} />

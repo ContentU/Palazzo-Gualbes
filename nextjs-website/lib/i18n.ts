@@ -105,3 +105,23 @@ export const ui: Record<Lang, Ui> = {
     },
   },
 };
+
+// Scritte decorative nel collage della sezione principale (MainText): prima riga maiuscola, seconda in corsivo minuscolo.
+// Proposta 11/12, testi da confermare; se il cliente vuole modificarli da solo si possono spostare in Sanity.
+export type AccentPage = "home" | "palazzo" | "servizi" | "experience" | "storia";
+export const accents: Record<Lang, Record<AccentPage, [string, string]>> = {
+  it: {
+    home: ["Design", "apartments"],
+    palazzo: ["Palazzo", "storico"],
+    servizi: ["Come", "a casa"],
+    experience: ["Vivi", "Palermo"],
+    storia: ["Dal", "Trecento"],
+  },
+  en: {
+    home: ["Design", "apartments"],
+    palazzo: ["Historic", "palazzo"],
+    servizi: ["Feel", "at home"],
+    experience: ["Live", "Palermo"],
+    storia: ["Since the", "1300s"],
+  },
+};
