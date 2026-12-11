@@ -61,7 +61,8 @@ export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
         .fromTo(rev.current!.querySelector("img"), { scale: 1.1 }, { scale: 1, duration: 1, ease: "power2.inOut" }, 0.5)
         .from("[data-foot] > *", { y: 16, opacity: 0, duration: 1, stagger: 0.08 }, 1.1)
         .from("[data-scroll]", { opacity: 0, duration: 0.8 }, 1.3);
-      gsap.to(img.current, { scale: 1.2, yPercent: -20, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
+      // scala 1,2 dal centro + salita del 10%: il bordo basso resta fermo, così scorrendo non si apre un vuoto sotto la foto
+      gsap.to(img.current, { scale: 1.2, yPercent: -10, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
       gsap.to("[data-scroll]", { opacity: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "+=200", scrub: true } });
       return () => gsap.ticker.remove(tick);
     },

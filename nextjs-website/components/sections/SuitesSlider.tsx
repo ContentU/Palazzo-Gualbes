@@ -70,9 +70,9 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
               </h2>
               <Button href={cta.href} className="absolute right-[2.2cqw] bottom-[2.4cqw] lg:right-[calc(var(--h)*.03)] lg:bottom-[calc(var(--h)*.033)]">{cta.label}</Button>
             </div>
-            <div className="relative z-1 flex flex-row items-center gap-6 lg:flex-none lg:flex-col lg:items-stretch lg:justify-between lg:gap-0 lg:w-[calc(var(--h)*.255)] lg:ml-[calc(var(--h)*.056)] lg:h-(--h) lg:pt-[calc(var(--h)*.157)]">
+            <div className="relative z-1 flex flex-row items-center gap-6 lg:flex-none lg:flex-col lg:items-stretch lg:justify-between lg:gap-0 lg:w-[calc(var(--h)*.33)] lg:ml-[calc(var(--h)*.056)] lg:h-(--h) lg:pt-[calc(var(--h)*.157)]">
               <div className="grid gap-4 content-start justify-items-start">
-                <Text className="font-bold text-[length:clamp(12px,calc(var(--h)*.0217),16px)] leading-[1.05]" text={asideText} />
+                <Text className="text-[length:clamp(16px,calc(var(--h)*.031),22px)] leading-[1.27]" text={asideText} />
                 {asideLink && <MoreLink href={asideLink.href}>{asideLink.label}</MoreLink>}
               </div>
               <Image src="/images/fiore-panna.webp" alt="" width={600} height={600} className="w-30 lg:w-full aspect-square object-contain lg:-mb-[calc(var(--h)*.03)]" />
