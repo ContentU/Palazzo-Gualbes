@@ -1,10 +1,18 @@
+import Image from "next/image";
 import Photo from "@/components/ui/Photo";
 import MoreLink from "@/components/ui/MoreLink";
 import Text from "@/components/ui/Text";
 import type { ServicesData } from "@/content/types";
 
 // .ed + .sv__*: servizi con collage
-export default function Services({ title, text, link, a, b, c }: ServicesData) {
+type Props = ServicesData & {
+  /** elenco breve nel bianco in basso a sinistra (Home) */
+  list?: string[];
+  /** solo un fiore del brand nel bianco in basso a sinistra (pagine interne) */
+  flower?: boolean;
+};
+
+export default function Services({ title, text, link, a, b, c, list, flower }: Props) {
   return (
     <section id="servizi" className="py-section-lg">
       <div className="grid grid-cols-24 gap-x-grid px-gutter items-start">
@@ -19,6 +27,22 @@ export default function Services({ title, text, link, a, b, c }: ServicesData) {
           <Text data-fade className="leading-[1.3]" text={text} />
           {link && <MoreLink href={link.href} fade>{link.label}</MoreLink>}
         </div>
+        {list?.length ? (
+          // Prova 11/12: i servizi principali, numerati, nel bianco sotto la seconda foto
+          <div className="relative isolate col-span-full mt-12 lg:col-[3/16] lg:row-3 lg:self-center lg:mt-0">
+            <ol className="grid border-t border-ink/15">
+              {list.map((item, i) => (
+                <li key={item} data-fade className="flex items-baseline gap-[clamp(14px,2vw,28px)] py-[clamp(12px,1.4vw,20px)] border-b border-ink/15">
+                  <span className="font-display font-black text-micro tracking-wide text-red tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display font-semibold text-h6 tracking-tight">{item}</span>
+                </li>
+              ))}
+            </ol>
+            <Image data-rot src="/images/fiore-rosso.webp" alt="" width={600} height={600} className="absolute -right-[4%] -bottom-[18%] -z-1 w-[clamp(72px,8vw,120px)] h-auto aspect-square object-contain opacity-90" />
+          </div>
+        ) : flower ? (
+          <Image data-rot src="/images/fiore-rosso.webp" alt="" width={600} height={600} className="col-[2/9] mt-10 w-full max-w-[220px] h-auto aspect-square object-contain lg:col-[5/10] lg:row-3 lg:self-center lg:mt-0" />
+        ) : null}
         <Photo {...c} ratio="aspect-portrait" par={-16} reveal sizes="(min-width: 901px) 26vw, 50vw" className="col-[13/-1] mt-10 lg:col-[19/-1] lg:row-3 lg:mt-5" />
       </div>
     </section>

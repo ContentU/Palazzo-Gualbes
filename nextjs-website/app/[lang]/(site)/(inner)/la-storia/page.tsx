@@ -25,7 +25,7 @@ export default async function LaStoria({ params }: PageProps<"/[lang]/la-storia"
       <AboutHero {...page.hero} />
       <AboutText {...page.origins} accent={accents[lang].storia} />
       <Leaves {...page.transformations} />
-      <Services {...page.printing} />
+      <Services {...page.printing} flower />
       <SuiteIntro {...page.recovery} />
       <InfoBlock {...page.info} />
     </>

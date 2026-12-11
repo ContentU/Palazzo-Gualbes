@@ -125,3 +125,9 @@ export const accents: Record<Lang, Record<AccentPage, [string, string]>> = {
     storia: ["Since the", "1300s"],
   },
 };
+
+// Prova 11/12: elenco servizi nel bianco in basso a sinistra della sezione Servizi (solo Home)
+export const servicesList: Record<Lang, string[]> = {
+  it: ["Accoglienza e assistenza", "Deposito bagagli", "Riordino giornaliero", "Transfer e parcheggio su richiesta"],
+  en: ["Guest welcome and assistance", "Luggage storage", "Daily apartment tidy-up", "Transfers and parking on request"],
+};

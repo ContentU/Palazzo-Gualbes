@@ -24,7 +24,7 @@ export default async function IlPalazzo({ params }: PageProps<"/[lang]/il-palazz
       <AboutHero {...about.hero} />
       <AboutText {...about.text} accent={accents[lang].palazzo} />
       <Leaves {...about.leaves} />
-      <Services {...about.welcome} />
+      <Services {...about.welcome} flower />
       <InfoBlock {...about.info} />
     </>
   );
