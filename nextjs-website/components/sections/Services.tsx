@@ -8,14 +8,15 @@ export default function Services({ title, text, link, a, b, c }: ServicesData) {
   return (
     <section id="servizi" className="py-section-lg">
       <div className="grid grid-cols-24 gap-x-grid px-gutter items-start">
-        <Photo {...a} ratio="aspect-portrait-soft" par={-10} reveal sizes="(min-width: 901px) 33vw, 71vw" className="col-[8/-1] lg:col-[17/-1] lg:row-1" />
-        <Photo {...b} ratio="aspect-portrait-soft" par={10} reveal sizes="(min-width: 901px) 33vw, 46vw" className="col-[1/12] -mt-10 lg:col-[1/9] lg:row-[1/3] lg:mt-[clamp(120px,28vw,390px)]" />
-        <div className="col-span-full mt-10 lg:col-[10/21] lg:row-2 lg:mt-[clamp(40px,7vw,100px)] grid gap-stack-md">
-          <h2 data-words className="font-display font-semibold text-h4 tracking-tight text-balance text-red">{title}</h2>
+        {/* titolo in alto a sinistra, nel bianco sopra la seconda foto (richiesta cliente 11/12) */}
+        <h2 data-words className="col-span-full mb-8 lg:col-[1/14] lg:row-1 lg:self-start lg:mb-0 lg:pl-[1%] lg:pr-[4%] relative z-1 font-display font-semibold text-h4 tracking-tight text-balance text-red">{title}</h2>
+        <Photo {...a} ratio="aspect-portrait-soft" par={-10} reveal bleed sizes="(min-width: 901px) 42vw, 100vw" className="col-span-full lg:col-[15/-1] lg:row-1" />
+        <Photo {...b} ratio="aspect-portrait-soft" par={10} reveal sizes="(min-width: 901px) 38vw, 54vw" className="col-[1/14] -mt-10 lg:col-[1/10] lg:row-[1/3] lg:mt-[clamp(100px,22vw,320px)]" />
+        <div className="col-span-full mt-10 lg:col-[11/21] lg:row-2 lg:mt-[clamp(32px,5vw,72px)] grid gap-stack-md">
           <Text data-fade className="leading-[1.3]" text={text} />
           {link && <MoreLink href={link.href} fade>{link.label}</MoreLink>}
         </div>
-        <Photo {...c} ratio="aspect-portrait" par={-16} reveal sizes="(min-width: 901px) 21vw, 46vw" className="col-[14/-1] mt-10 lg:col-[20/-1] lg:row-3 lg:mt-5" />
+        <Photo {...c} ratio="aspect-portrait" par={-16} reveal sizes="(min-width: 901px) 26vw, 50vw" className="col-[13/-1] mt-10 lg:col-[19/-1] lg:row-3 lg:mt-5" />
       </div>
     </section>
   );

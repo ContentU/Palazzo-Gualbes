@@ -16,8 +16,8 @@ export default function RoomBlock({ room, reverse }: { room: Room; reverse?: boo
         {room.soon && <p data-fade className="text-caption font-semibold text-olive">{room.soon}</p>}
         <span data-fade className="mt-stack-sm"><Button variant="line" href={room.cta.href}>{room.cta.label}</Button></span>
       </div>
-      <Photo {...room.big} ratio={`aspect-portrait-soft ${BIG}`} par={8} reveal sizes="(min-width: 901px) 62vw, 100vw" className={`col-span-full row-2 mt-7 lg:mt-0 lg:row-[1/3] ${reverse ? "lg:col-[1/16]" : "lg:col-[10/-1]"}`} />
-      <Photo {...room.small} ratio={`aspect-square ${SMALL}`} par={-14} reveal sizes="(min-width: 901px) 21vw, 42vw" className={`col-[1/11] row-3 mt-4 lg:mt-0 lg:row-2 lg:self-end ${reverse ? "lg:col-[20/-1]" : "lg:col-[1/6]"}`} />
+      <Photo {...room.big} ratio={`aspect-portrait-soft ${BIG}`} par={8} reveal bleed sizes="(min-width: 901px) 62vw, 100vw" className={`col-span-full row-2 mt-7 lg:mt-0 lg:row-[1/3] ${reverse ? "lg:col-[1/16]" : "lg:col-[10/-1]"}`} />
+      <Photo {...room.small} ratio={`aspect-square ${SMALL}`} par={-14} reveal sizes="(min-width: 901px) 26vw, 50vw" className={`col-[1/13] row-3 mt-4 lg:mt-0 lg:row-2 lg:self-end ${reverse ? "lg:col-[19/-1]" : "lg:col-[1/7]"}`} />
       <Image data-rot src="/images/fiore-rosso.webp" alt="" width={600} height={600} className={`col-[13/19] row-3 self-end w-full max-w-[150px] h-auto aspect-square object-contain -mb-[2%] lg:row-2 ${reverse ? "lg:col-[16/19]" : "lg:col-[7/10]"}`} />
     </article>
   );

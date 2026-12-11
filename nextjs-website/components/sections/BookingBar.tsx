@@ -92,7 +92,7 @@ export default function BookingBar() {
   }, [near, active]);
 
   return (
-    <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(140px,19vw,270px)]">
+    <section aria-label={ui.checkAvailability} className="relative z-10 px-gutter pt-[clamp(56px,7vw,110px)]">
       {near && active && <Script src="https://cdn.beddy.io/bol-v2/prod/beddy-bar-web-component.js" />}
       {/* si osserva questo contenitore (sotto il margine alto della sezione), non la sezione: così la barra non conta come "vicina" già all'apertura */}
       <div ref={holder} className={`transition-opacity duration-300 ${themed ? "opacity-100" : "opacity-0"}`}>

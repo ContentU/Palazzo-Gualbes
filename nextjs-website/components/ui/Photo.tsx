@@ -16,14 +16,18 @@ type Props = {
   id?: string;
   /** classi extra per l'<img> (posizione, zoom al passaggio) */
   imgClass?: string;
+  /** da mobile la foto esce dai margini e prende tutta la larghezza dello schermo */
+  bleed?: boolean;
 };
 
+const BLEED = "max-lg:-mx-gutter max-lg:w-[calc(100%+2*var(--spacing-gutter))] max-lg:max-w-none";
+
 // Foto con segnaposto a grana (.ph / .ph__in della demo)
-export default function Photo({ src, alt, ratio = "", warm, hotspot, par, reveal, px, sizes, priority, className = "", id, imgClass = "" }: Props) {
+export default function Photo({ src, alt, ratio = "", warm, hotspot, par, reveal, px, sizes, priority, className = "", id, imgClass = "", bleed }: Props) {
   return (
     <div
       id={id}
-      className={`relative max-w-full overflow-hidden bg-placeholder ${ratio} ${className}`}
+      className={`relative max-w-full overflow-hidden bg-placeholder ${ratio} ${className} ${bleed ? BLEED : ""}`}
       data-par={par}
       data-reveal={reveal ? "" : undefined}
       data-px={px ? "" : undefined}

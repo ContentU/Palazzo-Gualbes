@@ -1,3 +1,4 @@
+import { accents } from "@/lib/i18n";
 import type { Metadata } from "next";
 import HeroHome from "@/components/sections/HeroHome";
 import BookingBar from "@/components/sections/BookingBar";
@@ -30,7 +31,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <>
       <HeroHome hero={home.hero} />
       <BookingBar />
-      <MainText {...home.mainText} />
+      <MainText {...home.mainText} accent={accents[lang].home} />
       <SuitesSlider {...home.suites} />
       <Services {...home.services} />
       <Experience {...home.experience} />

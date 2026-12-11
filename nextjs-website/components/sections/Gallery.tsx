@@ -7,10 +7,12 @@ import { useUi } from "@/components/site/LangProvider";
 import type { Img } from "@/content/types";
 
 // Ritmo delle foto: .g1 / .g2 / .g3
+// Da mobile una foto alla volta, a tutta larghezza utile (richiesta cliente 11/12); da desktop il ritmo della demo
+const ONE = "w-[calc(100vw-2*var(--spacing-gutter))] aspect-portrait";
 const SIZES = [
-  "w-[clamp(220px,31.5vw,431px)] aspect-portrait",
-  "w-[clamp(140px,18vw,247px)] aspect-portrait mt-[clamp(20px,3.3vw,45px)]",
-  "w-[clamp(220px,29.9vw,408px)] aspect-square mt-[clamp(14px,2.2vw,30px)]",
+  `${ONE} lg:w-[clamp(220px,31.5vw,431px)]`,
+  `${ONE} lg:w-[clamp(140px,18vw,247px)] lg:mt-[clamp(20px,3.3vw,45px)]`,
+  `${ONE} lg:w-[clamp(220px,29.9vw,408px)] lg:aspect-square lg:mt-[clamp(14px,2.2vw,30px)]`,
 ];
 const pad = (n: number) => String(n).padStart(2, "0");
 const sqb =
@@ -80,7 +82,7 @@ export default function Gallery({ images }: { images: Img[] }) {
   }, []);
 
   return (
-    <div className="relative mt-[clamp(70px,6vw,90px)]" aria-roledescription="galleria" aria-label="Foto della suite">
+    <div className="relative mt-[clamp(48px,4.5vw,68px)]" aria-roledescription="galleria" aria-label="Foto della suite">
       <div
         ref={gt}
         data-lenis-prevent
@@ -90,13 +92,13 @@ export default function Gallery({ images }: { images: Img[] }) {
           if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
           if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
         }}
-        className={`flex items-start gap-stack-lg overflow-x-auto overscroll-x-contain [scrollbar-width:none] px-gutter ${
-          drag ? "cursor-grabbing snap-none *:pointer-events-none" : "cursor-grab snap-x snap-proximity"
+        className={`flex items-start gap-stack-lg overflow-x-auto overscroll-x-contain [scrollbar-width:none] px-gutter scroll-px-gutter ${
+          drag ? "cursor-grabbing snap-none *:pointer-events-none" : "cursor-grab snap-x snap-mandatory lg:snap-proximity"
         }`}
       >
         {images.map((img, i) => (
           <div key={i} role="group" aria-roledescription="foto" aria-label={`Foto ${i + 1} di ${n}`} className={`flex-none snap-start select-none ${SIZES[i % 3]}`}>
-            <Photo {...img} sizes="32vw" className="size-full" />
+            <Photo {...img} sizes="(min-width: 901px) 32vw, 100vw" className="size-full" />
           </div>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { accents } from "@/lib/i18n";
 import type { Metadata } from "next";
 import AboutHero from "@/components/sections/AboutHero";
 import AboutText from "@/components/sections/AboutText";
@@ -21,7 +22,7 @@ export default async function ExperiencePage({ params }: PageProps<"/[lang]/expe
   return (
     <>
       <AboutHero {...page.hero} />
-      <AboutText {...page.text} />
+      <AboutText {...page.text} accent={accents[lang].experience} />
       <Leaves {...page.leaves} />
       <SuitesSlider {...page.activities} />
       <InfoBlock {...page.info} />

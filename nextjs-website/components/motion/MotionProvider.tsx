@@ -35,6 +35,11 @@ export default function MotionProvider() {
       q("[data-rot]").forEach((el) => {
         gsap.fromTo(el, { rotate: -14 }, { rotate: 14, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       });
+      // Scritte decorative: scorrimento orizzontale legato allo scroll (solo desktop)
+      if (desktop) q("[data-slide]").forEach((el) => {
+        const v = parseFloat(el.dataset.slide!);
+        gsap.fromTo(el, { xPercent: v }, { xPercent: -v, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      });
       q("[data-drift]").forEach((el) => {
         const v = parseFloat(el.dataset.drift!);
         gsap.fromTo(el, { yPercent: v }, { yPercent: -v, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
