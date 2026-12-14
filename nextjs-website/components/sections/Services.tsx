@@ -26,7 +26,7 @@ export default function Services({ title, text, link, a, b, c, split: wantSplit,
           <h2 data-words className="font-display font-semibold text-h4 tracking-tight text-balance text-red">{title}</h2>
         </div>
         <Photo {...a} ratio="aspect-portrait-soft" par={-10} reveal bleed sizes="(min-width: 901px) 42vw, 100vw" className="col-span-full lg:col-[15/-1] lg:row-1" />
-        <Photo {...b} ratio="aspect-portrait-soft" par={10} reveal sizes="(min-width: 901px) 38vw, 54vw" className="col-[1/14] -mt-10 lg:col-[1/10] lg:row-[1/3] lg:mt-[clamp(100px,22vw,320px)]" />
+        <Photo {...b} ratio="aspect-portrait-soft" par={10} reveal bleed sizes="(min-width: 901px) 38vw, 100vw" className="col-span-full mt-2 lg:col-[1/10] lg:row-[1/3] lg:mt-[clamp(100px,22vw,320px)]" />
         <div className="col-span-full mt-10 lg:col-[11/21] lg:row-2 lg:mt-[clamp(32px,5vw,72px)] grid gap-stack-md">
           <Text data-fade className="leading-[1.3]" text={first} />
           {link && !split && <MoreLink href={link.href} fade>{link.label}</MoreLink>}

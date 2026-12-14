@@ -60,7 +60,7 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
                 <span key={i} className="line-mask"><span data-cover-line className="block">{l}</span></span>
               ))}
             </h2>
-            <div className="relative z-1 flex-none -mx-5 w-[calc(100%+40px)] aspect-[1.3865] [container-type:inline-size] lg:mx-0 lg:aspect-auto lg:w-[calc(var(--h)*1.3865)] lg:h-(--h)">
+            <div className="relative z-1 flex-none -mx-3 w-[calc(100%+24px)] aspect-[1.3865] [container-type:inline-size] lg:mx-0 lg:aspect-auto lg:w-[calc(var(--h)*1.3865)] lg:h-(--h)">
               <Photo {...coverImage} sizes="(min-width: 901px) 75vw, 100vw" className="absolute! inset-0 bg-surface" />
               <div aria-hidden="true" className="hidden lg:block absolute inset-0 bg-linear-to-br from-black/45 via-black/20 to-black/10" />
               <h2 className="hidden lg:block absolute lg:left-[calc(var(--h)*.064)] lg:top-[calc(var(--h)*.126)] lg:text-[length:calc(var(--h)*.176)] font-display font-black leading-none tracking-tight text-white">
@@ -81,7 +81,7 @@ export default function SuitesSlider({ coverImage, coverTitle, cta, asideText, a
           {suites.map((s) => (
             <div key={s.title} className="relative z-1 flex w-full px-5 lg:px-0 lg:flex-[0_0_100vw] lg:w-screen lg:items-start lg:pl-[clamp(20px,4vw,60px)] lg:pr-[clamp(20px,5vw,72px)]">
               <article className="relative z-1 flex-none flex flex-col w-full gap-6 lg:w-auto lg:flex-row lg:items-start lg:gap-0">
-                <Photo {...s.image} px sizes="(min-width: 901px) 58vw, 100vw" className="flex-none -mx-5 w-[calc(100%+40px)] max-w-none lg:mx-0 aspect-[1.3865] lg:aspect-auto lg:h-(--h) lg:w-[min(calc(var(--h)*1.3865),58vw)]" />
+                <Photo {...s.image} px sizes="(min-width: 901px) 58vw, 100vw" className="flex-none -mx-3 w-[calc(100%+24px)] max-w-none lg:mx-0 aspect-[1.3865] lg:aspect-auto lg:h-(--h) lg:w-[min(calc(var(--h)*1.3865),58vw)]" />
                 <div className="flex flex-col items-start gap-4.5 lg:gap-0 lg:flex-1 lg:max-w-[36vw] lg:h-(--h) lg:pl-[calc(var(--h)*.06)] lg:pt-[calc(var(--h)*.3)] lg:pb-[calc(var(--h)*.05)]">
                   <h3 className="font-display font-extrabold text-h3 lg:text-[length:calc(var(--h)*.135)] leading-none tracking-tight text-balance text-white">{s.title}</h3>
                   <p className="max-w-[20em] text-[length:clamp(15px,calc(var(--h)*.0298),22px)] leading-[1.27] lg:mt-auto lg:mb-[calc(var(--h)*.06)]">{s.text}</p>

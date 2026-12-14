@@ -15,7 +15,7 @@ export default function MainText({ title, text, link, big, small, tiny, accent, 
           {title}
         </h2>
         <Photo {...big} ratio="aspect-hero" par={8} reveal bleed sizes="(min-width: 901px) 62vw, 100vw" className="col-span-full lg:col-[10/-1] lg:row-1" />
-        <Photo {...small} ratio="aspect-portrait" par={-12} reveal sizes="(min-width: 901px) 30vw, 54vw" className="col-[1/14] -mt-15 lg:col-[1/9] lg:row-2 lg:-mt-[1vw]" />
+        <Photo {...small} ratio="aspect-portrait" par={-12} reveal bleed sizes="(min-width: 901px) 30vw, 100vw" className="col-span-full mt-2 lg:col-[1/9] lg:row-2 lg:-mt-[1vw]" />
         <div className="col-span-full mt-10 lg:col-[10/21] lg:row-2 lg:mt-[clamp(40px,12vw,180px)] grid gap-stack-md">
           <Text data-fade className="leading-[1.3]" text={text} />
           {link && <MoreLink href={link.href} fade>{link.label}</MoreLink>}

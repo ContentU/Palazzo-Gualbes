@@ -8,7 +8,7 @@ import type { Img } from "@/content/types";
 
 // Ritmo delle foto: .g1 / .g2 / .g3
 // Da mobile una foto alla volta, a tutta larghezza utile (richiesta cliente 11/12); da desktop il ritmo della demo
-const ONE = "w-[calc(100vw-2*var(--spacing-gutter))] aspect-portrait";
+const ONE = "w-[calc(100vw-16px)] aspect-portrait";
 const SIZES = [
   `${ONE} lg:w-[clamp(220px,31.5vw,431px)]`,
   `${ONE} lg:w-[clamp(140px,18vw,247px)] lg:mt-[clamp(20px,3.3vw,45px)]`,
@@ -92,7 +92,7 @@ export default function Gallery({ images }: { images: Img[] }) {
           if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
           if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
         }}
-        className={`flex items-start gap-stack-lg overflow-x-auto overscroll-x-contain [scrollbar-width:none] px-gutter scroll-px-gutter ${
+        className={`flex items-start gap-stack-lg overflow-x-auto overscroll-x-contain [scrollbar-width:none] px-2 scroll-px-2 lg:px-gutter lg:scroll-px-gutter ${
           drag ? "cursor-grabbing snap-none *:pointer-events-none" : "cursor-grab snap-x snap-mandatory lg:snap-proximity"
         }`}
       >
