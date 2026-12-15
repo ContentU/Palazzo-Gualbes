@@ -35,7 +35,7 @@ export type SuitesSliderData = {
 
 // Sezioni riusate in più pagine
 export type HeroData = { title: string; a: Img; b: Img; text: string }; // AboutHero
-export type MainTextData = { title: string; text: string; link?: LinkItem; big: Img; small: Img; tiny: Img }; // MainText
+export type MainTextData = { title: string; text: string; link?: LinkItem; big: Img; small: Img; tiny: Img; accent?: string[] }; // MainText (accent: scritta decorativa, due righe)
 export type AboutTextData = MainTextData & { full: Img }; // AboutText
 export type LeavesData = { title: string; text: string; link?: LinkItem; a: Img; b: Img }; // Leaves
 export type ServicesData = { title: string; text: string; link?: LinkItem; a: Img; b: Img; c: Img }; // Services

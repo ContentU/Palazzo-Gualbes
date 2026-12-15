@@ -40,6 +40,7 @@ type Ui = {
   minRead: string; share: string; copyLink: string; filterByCategory: string; all: string; articles: string; article: string;
   prevPhoto: string; nextPhoto: string; checkAvailability: string; bookDialog: string; closeBooking: string; bookingFrame: string;
   scrollNext: string; scrollDown: string; map: string; mapAlt: string;
+  mapShow: string; mapNotice: string; mapOpen: string;
   language: string; langItalian: string; langEnglish: string;
   hotelDescription: string;
   notFound: { title: string; text: string; home: string; contacts: string };
@@ -61,6 +62,7 @@ export const ui: Record<Lang, Ui> = {
     closeBooking: "Chiudi la prenotazione", bookingFrame: "Booking engine Palazzo Gualbes",
     scrollNext: "Scorri alla sezione successiva", scrollDown: "Scroll Down", map: "Mappa",
     mapAlt: "Mappa illustrata del centro storico di Palermo con la posizione di Palazzo Gualbes",
+    mapShow: "Mostra la mappa", mapNotice: "La mappa è fornita da Google: caricandola accetti i cookie di Google Maps.", mapOpen: "Apri in Google Maps",
     language: "Lingua", langItalian: "Italiano", langEnglish: "English",
     hotelDescription: "Appartamenti di design in un palazzo storico nel centro di Palermo.",
     notFound: { title: "Pagina non trovata", text: "L'indirizzo che hai aperto non esiste o è stato spostato. Torna alla home o contattaci: ti aiutiamo volentieri.", home: "Torna alla home", contacts: "Contattaci" },
@@ -85,6 +87,7 @@ export const ui: Record<Lang, Ui> = {
     closeBooking: "Close booking", bookingFrame: "Palazzo Gualbes booking engine",
     scrollNext: "Scroll to the next section", scrollDown: "Scroll Down", map: "Map",
     mapAlt: "Illustrated map of Palermo's historic centre showing the location of Palazzo Gualbes",
+    mapShow: "Show the map", mapNotice: "The map is provided by Google: loading it means accepting Google Maps cookies.", mapOpen: "Open in Google Maps",
     language: "Language", langItalian: "Italiano", langEnglish: "English",
     hotelDescription: "Design-led apartments in a historic palazzo in the centre of Palermo.",
     notFound: { title: "Page not found", text: "The address you opened does not exist or has moved. Go back to the home page or contact us: we are happy to help.", home: "Back to home", contacts: "Contact us" },
@@ -100,5 +103,25 @@ export const ui: Record<Lang, Ui> = {
       submit: "Send enquiry", sending: "Sending…",
       sendError: "We couldn't send your enquiry. Please try again shortly or email us at info@palazzogualbes.it.",
     },
+  },
+};
+
+// Scritte decorative nel collage della sezione principale (MainText): prima riga maiuscola, seconda in corsivo minuscolo.
+// Proposta 11/12, testi da confermare; se il cliente vuole modificarli da solo si possono spostare in Sanity.
+export type AccentPage = "home" | "palazzo" | "servizi" | "experience" | "storia";
+export const accents: Record<Lang, Record<AccentPage, [string, string]>> = {
+  it: {
+    home: ["Design", "apartments"],
+    palazzo: ["Palazzo", "storico"],
+    servizi: ["Come", "a casa"],
+    experience: ["Vivi", "Palermo"],
+    storia: ["Dal", "Trecento"],
+  },
+  en: {
+    home: ["Design", "apartments"],
+    palazzo: ["Historic", "palazzo"],
+    servizi: ["Feel", "at home"],
+    experience: ["Live", "Palermo"],
+    storia: ["Since the", "1300s"],
   },
 };

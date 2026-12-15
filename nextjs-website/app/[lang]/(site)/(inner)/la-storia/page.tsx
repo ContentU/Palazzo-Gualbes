@@ -1,3 +1,4 @@
+import { accents } from "@/lib/i18n";
 import type { Metadata } from "next";
 import AboutHero from "@/components/sections/AboutHero";
 import AboutText from "@/components/sections/AboutText";
@@ -22,9 +23,9 @@ export default async function LaStoria({ params }: PageProps<"/[lang]/la-storia"
   return (
     <>
       <AboutHero {...page.hero} />
-      <AboutText {...page.origins} />
+      <AboutText {...page.origins} accent={accents[lang].storia} />
       <Leaves {...page.transformations} />
-      <Services {...page.printing} />
+      <Services {...page.printing} flower />
       <SuiteIntro {...page.recovery} />
       <InfoBlock {...page.info} />
     </>
