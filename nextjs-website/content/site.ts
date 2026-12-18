@@ -11,8 +11,8 @@ export const site: SiteSettings = {
   phone: { label: "+39 393 476 7937", href: "tel:+393934767937" },
   email: "info@palazzogualbes.it",
   social: [
-    { label: "Instagram", href: "https://www.instagram.com/" },
-    { label: "Facebook", href: "https://www.facebook.com/" },
+    { label: "Instagram", href: "https://www.instagram.com/palazzogualbesdesignapartments" },
+    { label: "Facebook", href: "https://www.facebook.com/palazzogualbesdesignapartments/" },
   ],
   menu: [
     { label: "Il Palazzo", href: "/il-palazzo" },
