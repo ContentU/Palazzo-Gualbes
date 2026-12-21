@@ -6,21 +6,44 @@ import { isCacheTag } from "@/lib/cache-tags";
 export const SIGNATURE_HEADER = "sanity-webhook-signature";
 export const MAX_WEBHOOK_BYTES = 1024 * 1024; // documenti Sanity completi (articoli lunghi) stanno ampiamente sotto 1 MB
 
+// Finestra di validità della firma. @sanity/webhook firma "t.<corpo>" (t = istante di firma in ms) ma NON controlla
+// quanto sia vecchio t: senza questo controllo una richiesta intercettata resterebbe valida per sempre.
+// Sanity ritenta 2 volte a 30 s di distanza, con 30 s di timeout per tentativo (~2 min in tutto): 10 minuti coprono
+// i ritentativi legittimi (anche se riusassero la firma originale) e l'attesa di consistenza di 3 s.
+export const SIGNATURE_MAX_AGE_MS = 10 * 60_000;
+export const SIGNATURE_MAX_FUTURE_MS = 2 * 60_000; // tolleranza per orologi non perfettamente allineati
+const SIGNATURE_FORMAT = /^t=(\d+)[, ]+v1=([^, ]+)$/; // stesso formato accettato da @sanity/webhook
+
+/** istante di firma (ms) se l'intestazione ha il formato di Sanity, altrimenti null */
+export function signatureTimestamp(header: string): number | null {
+  const m = SIGNATURE_FORMAT.exec(header.trim());
+  if (!m) return null;
+  const t = Number(m[1]);
+  return Number.isSafeInteger(t) ? t : null;
+}
+
 type ParseBody = (req: Request, secret: string, waitForContentLakeEventualConsistency: boolean) =>
   Promise<{ isValidSignature: boolean | null; body: unknown }>;
 
 export type RevalidateDeps = {
+  /** contesto Netlify del deploy, fissato durante la build (mai dalla richiesta) */
+  deployContext: string | undefined;
   secret: string | undefined;
   parseBody: ParseBody;
   revalidateTag: (tag: string) => void;
   /** attesa di consistenza di Sanity (3 s) prima di invalidare; false solo nei test */
   waitForConsistency?: boolean;
   log?: (msg: string) => void;
+  now?: () => number;
 };
 
 export function createRevalidateHandler(deps: RevalidateDeps) {
   const log = deps.log ?? ((msg: string) => console.error(`[revalidate] ${msg}`));
+  const now = deps.now ?? Date.now;
   return async function POST(req: Request): Promise<Response> {
+    // solo il deploy di produzione (qualunque dominio: oggi l'alias .netlify.app, poi www.palazzogualbes.it).
+    // Deploy preview e branch deploy non invalidano mai: Sanity non li chiama e una firma catturata non vale lì.
+    if (deps.deployContext !== "production") return json({ error: "not_production" }, 403);
     // senza segreto configurato: chiuso, nessuna invalidazione possibile
     const secret = deps.secret?.trim();
     if (!secret) {
@@ -29,6 +52,12 @@ export function createRevalidateHandler(deps: RevalidateDeps) {
     }
     const signature = req.headers.get(SIGNATURE_HEADER);
     if (!signature) return json({ error: "invalid_signature" }, 401);
+    // replay: firma fuori finestra → 401 (Sanity tratta i 4xx come non consegnabili e non ritenta).
+    // t è coperto dall'HMAC: modificarlo invalida la firma, che viene comunque verificata sotto.
+    const t = signatureTimestamp(signature);
+    if (t === null) return json({ error: "invalid_signature" }, 401);
+    const age = now() - t;
+    if (age > SIGNATURE_MAX_AGE_MS || age < -SIGNATURE_MAX_FUTURE_MS) return json({ error: "signature_expired" }, 401);
     if (!isJsonContentType(req)) return json({ error: "unsupported_media_type" }, 415);
 
     let text: string;

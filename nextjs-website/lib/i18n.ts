@@ -49,6 +49,8 @@ type Ui = {
     apartment: string; noPreference: string; arrival: string; departure: string; guests: string; reason: string;
     reasons: [string, string, string, string]; message: string; messagePlaceholder: string;
     consentBefore: string; consentLink: string; consentAfter: string; submit: string; sending: string; sendError: string;
+    /** esito incerto (timeout o rete interrotta): la richiesta potrebbe essere arrivata, non va reinviata */
+    sendUncertain: string;
   };
 };
 
@@ -76,6 +78,7 @@ export const ui: Record<Lang, Ui> = {
       consentBefore: "Ho letto l'", consentLink: "informativa sulla privacy", consentAfter: " e acconsento al trattamento dei dati per ricevere una risposta.",
       submit: "Invia richiesta", sending: "Invio in corso…",
       sendError: "Non siamo riusciti a inviare la richiesta. Riprova tra poco o scrivici a info@palazzogualbes.it.",
+      sendUncertain: "Non riusciamo a confermare l'invio: la richiesta potrebbe esserci arrivata comunque. Per evitare doppioni non inviarla di nuovo; scrivici a info@palazzogualbes.it.",
     },
   },
   en: {
@@ -102,6 +105,7 @@ export const ui: Record<Lang, Ui> = {
       consentBefore: "I have read the ", consentLink: "privacy notice", consentAfter: " and consent to my data being processed so that you can reply.",
       submit: "Send enquiry", sending: "Sending…",
       sendError: "We couldn't send your enquiry. Please try again shortly or email us at info@palazzogualbes.it.",
+      sendUncertain: "We couldn't confirm that your enquiry was sent, but it may have reached us. To avoid duplicates please don't send it again; email us at info@palazzogualbes.it.",
     },
   },
 };

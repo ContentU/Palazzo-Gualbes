@@ -1,4 +1,4 @@
-import { CANONICAL_HOST, normalizeHost } from "@/lib/seo-gate";
+import { isCanonicalHost, normalizeHost } from "@/lib/seo-gate";
 
 // Chi può far partire un'email vera.
 //
@@ -9,21 +9,31 @@ import { CANONICAL_HOST, normalizeHost } from "@/lib/seo-gate";
 //      CONTEXT impostata dalla piattaforma e scritto nel bundle del server (next.config.ts → NETLIFY_BUILD_CONTEXT).
 //      Non arriva dalla richiesta: un visitatore non può cambiarlo. Deploy preview, branch deploy, build locali
 //      e `next dev` hanno un altro valore (o nessuno) → niente invio.
-//   2. host della richiesta === CANONICAL_HOST. Su Netlify l'host è la chiave con cui il CDN sceglie sito e deploy:
+//   2. host della richiesta ESATTAMENTE www.palazzogualbes.it (isCanonicalHost: al massimo ":443", nessun'altra porta,
+//      suffisso, punto finale o elenco). Su Netlify l'host è la chiave con cui il CDN sceglie sito e deploy:
 //      una richiesta con Host www.palazzogualbes.it arriva solo al deploy pubblicato del sito a cui il dominio
 //      è collegato. L'alias .netlify.app, i permalink dei deploy (<id>--palazzogualbes.netlify.app), le anteprime
 //      e i branch deploy hanno host diversi → niente invio.
 // In ogni altro caso il server risponde 503 "delivery_disabled" e il form mostra l'errore (mai una finta conferma).
+// Si legge solo l'header Host (quello con cui il CDN ha instradato la richiesta), non X-Forwarded-Host o altri header
+// impostabili dal client. Se il contesto non è "production" l'host non conta: deploy preview e branch deploy non
+// inviano MAI, qualunque host dichiarino.
 
 export type DeliveryDecision = { allowed: true } | { allowed: false; reason: "context" | "host" };
 
 export function deliveryDecision(deployContext: string | undefined, host: string | null | undefined): DeliveryDecision {
   if (deployContext !== "production") return { allowed: false, reason: "context" };
-  if (normalizeHost(host) !== CANONICAL_HOST) return { allowed: false, reason: "host" };
+  if (!isCanonicalHost(host)) return { allowed: false, reason: "host" };
   return { allowed: true };
 }
 
 /**
+ * DIFESA IN PROFONDITÀ, NON AUTENTICAZIONE. Origin e Sec-Fetch-Site li imposta il browser e bloccano l'invio del form
+ * da pagine di altri siti (CSRF), ma uno script fuori dal browser può scriverli a piacere: non provano chi sta inviando.
+ * Lo stesso vale per il campo trappola e il tempo di compilazione (lib/contact/validate.ts): fermano i bot ingenui,
+ * non un attaccante deciso. Le protezioni vere contro l'abuso sono il limite di richieste distribuito di Netlify,
+ * il limite locale di riserva e il cancello di invio qui sopra.
+ *
  * Stessa origine: il browser manda sempre Origin sulle POST fatte con fetch; deve coincidere con l'host richiesto.
  * Sec-Fetch-Site, quando presente, deve dire "same-origin". Richieste senza Origin (curl, script) sono rifiutate.
  */

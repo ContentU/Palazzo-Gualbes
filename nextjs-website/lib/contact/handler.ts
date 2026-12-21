@@ -77,11 +77,22 @@ export function buildMessage(d: ContactInput, from: string, to: string): SendMai
 }
 
 class TimeoutError extends Error {}
-const withTimeout = <T,>(p: Promise<T>, ms: number) =>
-  new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new TimeoutError()), ms);
-    p.then((v) => (clearTimeout(t), resolve(v)), (e) => (clearTimeout(t), reject(e)));
-  });
+
+/**
+ * Errori dopo i quali è CERTO che il messaggio non è stato consegnato al server SMTP: il server ha risposto con un
+ * codice di rifiuto (responseCode), oppure il problema è avvenuto prima della trasmissione (connessione, DNS, TLS,
+ * autenticazione, busta, configurazione). Tutto il resto (timeout, socket chiuso a metà, interruzione, errori
+ * sconosciuti) è INCERTO: il server potrebbe aver già ricevuto il messaggio intero.
+ */
+const DEFINITE_FAILURE = new Set(["EAUTH", "ENOAUTH", "EENVELOPE", "EDNS", "ETLS", "EREQUIRETLS", "ECONFIG", "EMESSAGE", "ESTREAM", "EFILEACCESS", "EURLACCESS", "EPROXY"]);
+export function isDefiniteFailure(e: unknown): boolean {
+  if (e instanceof TimeoutError || !e || typeof e !== "object") return false;
+  const err = e as { code?: unknown; responseCode?: unknown; command?: unknown };
+  if (typeof err.responseCode === "number" && err.responseCode >= 400) return true;
+  if (typeof err.code === "string" && DEFINITE_FAILURE.has(err.code)) return true;
+  // connessione mai stabilita (es. ECONNECTION/ETIMEDOUT in fase CONN): nessun dato trasmesso
+  return err.command === "CONN";
+}
 
 export function createContactHandler(deps: ContactDeps) {
   const log = deps.log ?? ((msg: string, code = "") => console.error(`[contact] ${msg}`, code));
@@ -121,12 +132,26 @@ export function createContactHandler(deps: ContactDeps) {
       return json({ error: "not_configured" }, 503);
     }
 
+    // Timeout complessivo con annullamento: AbortSignal (supportato da nodemailer ≥ 9) chiude la connessione SMTP,
+    // così l'invio non prosegue in background dopo la risposta. ATTENZIONE: se il server aveva già ricevuto il
+    // messaggio completo, annullare non lo ritira. Per questo un timeout NON dice "non inviato" ma "esito incerto"
+    // (504 send_uncertain): il form chiede di non reinviare e di scrivere all'indirizzo email. Il server non ritenta
+    // mai da solo (niente duplicati).
+    const abort = new AbortController();
+    const timeoutMs = deps.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const transporter = deps.createTransport(options);
-      const info = await withTimeout(
-        transporter.sendMail(buildMessage(v.data, (options.auth as { user: string }).user, to)),
-        deps.sendTimeoutMs ?? SEND_TIMEOUT_MS,
-      );
+      const mail: SendMailOptions & { signal: AbortSignal } = { ...buildMessage(v.data, (options.auth as { user: string }).user, to), signal: abort.signal };
+      const info = await Promise.race([
+        transporter.sendMail(mail),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            abort.abort();
+            reject(new TimeoutError());
+          }, timeoutMs);
+        }),
+      ]);
       // conferma solo se il server SMTP ha accettato proprio il destinatario previsto e non ne ha rifiutato nessuno
       const accepted = (info?.accepted ?? []).map(addr);
       const rejected = info?.rejected ?? [];
@@ -135,13 +160,16 @@ export function createContactHandler(deps: ContactDeps) {
         return json({ error: "send_failed" }, 502);
       }
     } catch (e) {
-      if (e instanceof TimeoutError) {
-        log("invio SMTP scaduto");
-        return json({ error: "send_timeout" }, 504);
-      }
       const err = e as { code?: unknown; responseCode?: unknown };
-      log("invio SMTP fallito", `${typeof err.code === "string" ? err.code : ""} ${typeof err.responseCode === "number" ? err.responseCode : ""}`.trim());
+      const code = e instanceof TimeoutError ? "TIMEOUT" : `${typeof err.code === "string" ? err.code : ""} ${typeof err.responseCode === "number" ? err.responseCode : ""}`.trim();
+      if (!isDefiniteFailure(e)) {
+        log("esito invio SMTP incerto", code);
+        return json({ error: "send_uncertain" }, 504);
+      }
+      log("invio SMTP fallito", code);
       return json({ error: "send_failed" }, 502);
+    } finally {
+      clearTimeout(timer);
     }
     return json({ ok: true });
   };

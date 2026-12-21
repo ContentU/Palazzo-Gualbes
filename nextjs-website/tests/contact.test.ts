@@ -1,7 +1,8 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
-import { createContactHandler, type ContactDeps } from "@/lib/contact/handler";
+import { createContactHandler, isDefiniteFailure, type ContactDeps } from "@/lib/contact/handler";
 import { createLocalLimiter } from "@/lib/contact/rate-limit";
 import { deliveryDecision } from "@/lib/contact/delivery-gate";
 import { parseCalendarDate } from "@/lib/contact/validate";
@@ -18,6 +19,7 @@ type Sent = { options: SMTPTransport.Options; mail: Record<string, unknown> };
 
 function setup(over: Partial<ContactDeps> & { result?: unknown; throws?: unknown; hang?: boolean } = {}) {
   const sent: Sent[] = [];
+  const aborted: boolean[] = [];
   const logs: string[] = [];
   const deps: ContactDeps = {
     deployContext: "production",
@@ -29,14 +31,18 @@ function setup(over: Partial<ContactDeps> & { result?: unknown; throws?: unknown
     createTransport: (options) => ({
       sendMail: (async (mail: Record<string, unknown>) => {
         sent.push({ options, mail });
-        if (over.hang) return new Promise(() => {});
+        if (over.hang) {
+          // come nodemailer: l'AbortSignal chiude la connessione e fa fallire sendMail
+          const signal = mail.signal as AbortSignal | undefined;
+          return new Promise((_, reject) => signal?.addEventListener("abort", () => (aborted.push(true), reject(Object.assign(new Error("aborted"), { code: "EABORT" })))));
+        }
         if (over.throws) throw over.throws;
         return over.result ?? { accepted: [String(mail.to)], rejected: [], response: "250 OK" };
       }) as never,
     }),
     ...over,
   };
-  return { handler: createContactHandler(deps), sent, logs };
+  return { handler: createContactHandler(deps), sent, logs, aborted };
 }
 
 const valid = (o: Record<string, unknown> = {}) => ({
@@ -258,4 +264,77 @@ test("regole di rate limiting Netlify: percorsi esatti, contatori separati, para
     assert.deepEqual(c.rateLimit.aggregateBy, ["ip", "domain"]);
   }
   assert.equal(contactEdgeConfig.rateLimit.windowLimit, 5);
+});
+
+test("host esatto: niente porte diverse da 443, suffissi, prefissi, punto finale o elenchi", async () => {
+  for (const host of [
+    "www.palazzogualbes.it:8443", "www.palazzogualbes.it:80", "www.palazzogualbes.it:", "www.palazzogualbes.it.",
+    "www.palazzogualbes.it.evil.example", "evil-www.palazzogualbes.it", "x.www.palazzogualbes.it",
+    "www.palazzogualbes.it, evil.example", "www.palazzogualbes.it@evil.example", "", " ",
+  ]) {
+    assert.deepEqual(deliveryDecision("production", host), { allowed: false, reason: "host" }, host);
+  }
+  assert.deepEqual(deliveryDecision("production", " www.palazzogualbes.it "), { allowed: true });
+  // contesto non di produzione: bloccato qualunque host
+  assert.deepEqual(deliveryDecision("deploy-preview", CANON), { allowed: false, reason: "context" });
+  // X-Forwarded-Host inventato dal client non apre l'invio dall'alias di staging
+  const { handler, sent } = setup();
+  const r = await handler(req(valid(), { host: "palazzogualbes.netlify.app", headers: { "x-forwarded-host": CANON } }));
+  assert.equal(r.status, 503);
+  assert.equal(sent.length, 0);
+});
+
+test("timeout SMTP: connessione annullata, esito INCERTO (504 send_uncertain), un solo tentativo", async () => {
+  const { handler, sent, aborted, logs } = setup({ hang: true });
+  const r = await handler(req(valid()));
+  assert.equal(r.status, 504);
+  assert.deepEqual(await r.json(), { error: "send_uncertain" });
+  noStore(r);
+  assert.equal(sent.length, 1, "nessun nuovo tentativo automatico");
+  assert.deepEqual(aborted, [true], "AbortSignal passato a sendMail e attivato");
+  assert.ok(logs.some((l) => l.includes("incerto") && l.includes("TIMEOUT")));
+});
+
+test("errori SMTP: rifiuto certo → 502 send_failed; errore a metà trasmissione → 504 send_uncertain", async () => {
+  const definite = [
+    { code: "EAUTH", responseCode: 535 },
+    { code: "EENVELOPE", responseCode: 550, command: "RCPT TO" },
+    { code: "EMESSAGE", responseCode: 554, command: "DATA" },
+    { code: "ETLS" },
+    { code: "ECONNECTION", command: "CONN" },
+    { code: "ETIMEDOUT", command: "CONN" },
+  ];
+  const uncertain = [{ code: "ETIMEDOUT" }, { code: "ESOCKET", command: "DATA" }, { code: "ECONNECTION" }, { code: "EABORT" }, {}, "boom"];
+  for (const e of definite) {
+    assert.equal(isDefiniteFailure(Object.assign(new Error("x"), e)), true, JSON.stringify(e));
+    const { handler } = setup({ throws: Object.assign(new Error("x"), e) });
+    const r = await handler(req(valid()));
+    assert.equal(r.status, 502, JSON.stringify(e));
+    assert.deepEqual(await r.json(), { error: "send_failed" });
+  }
+  for (const e of uncertain) {
+    const err = typeof e === "string" ? e : Object.assign(new Error("x"), e);
+    assert.equal(isDefiniteFailure(err), false, JSON.stringify(e));
+    const { handler } = setup({ throws: err });
+    const r = await handler(req(valid()));
+    assert.equal(r.status, 504, JSON.stringify(e));
+    assert.deepEqual(await r.json(), { error: "send_uncertain" });
+  }
+});
+
+test("form: i campi segnalati dal server corrispondono agli input; esito incerto ha un messaggio IT/EN dedicato", async () => {
+  const src = readFileSync(new URL("../components/sections/ContactForm.tsx", import.meta.url), "utf8");
+  const map = JSON.parse(`{${/const FIELD_ID: Record<string, string> = \{([^}]*)\}/.exec(src)![1].replace(/(\w+):/g, '"$1":').replace(/,\s*$/, "")}}`) as Record<string, string>;
+  for (const [field, id] of Object.entries(map)) assert.match(src, new RegExp(`id="${id}"`), `${field} → #${id}`);
+  // ogni campo che il server può segnalare ha un input da evidenziare
+  const { handler } = setup();
+  const reported = new Set<string>();
+  for (const o of [{ nome: "" }, { email: "x" }, { tel: "abc" }, { apt: "x".repeat(200) }, { arrivo: "2027-02-30" }, { partenza: "2027-02-01" }, { ospiti: 0 }, { motivo: "x".repeat(100) }, { msg: "x".repeat(5000) }, { privacy: false }]) {
+    const r = await handler(req(valid(o), { ip: `198.51.100.${reported.size + 10}` }));
+    for (const f of (await r.json()).fields as string[]) reported.add(f);
+  }
+  for (const f of reported) assert.ok(map[f], `campo ${f} senza input`);
+  assert.match(src, /res\.status === 504 \|\| data\?\.error === "send_uncertain"/);
+  const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
+  assert.equal([...i18n.matchAll(/sendUncertain: "/g)].length, 2, "IT e EN");
 });

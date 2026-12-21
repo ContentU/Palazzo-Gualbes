@@ -8,9 +8,20 @@ export const PUBLIC_SITE_URL = `https://${CANONICAL_HOST}`;
 export const normalizeHost = (host: string | null | undefined) => host?.trim().split(":")[0].toLowerCase() || undefined;
 
 /**
+ * Host canonico ESATTO: "www.palazzogualbes.it" (minuscole/maiuscole indifferenti), al massimo con la porta HTTPS
+ * standard ":443". Nessun'altra porta, nessun suffisso o prefisso ("www.palazzogualbes.it.evil.com",
+ * "x.www.palazzogualbes.it"), nessun punto finale, nessun elenco separato da virgole. Usata dal cancello SEO e da
+ * quello di invio email: per entrambi un host dubbio significa "no".
+ */
+export function isCanonicalHost(host: string | null | undefined): boolean {
+  const h = host?.trim().toLowerCase();
+  return h === CANONICAL_HOST || h === `${CANONICAL_HOST}:443`;
+}
+
+/**
  * Indicizzabile solo con ENTRAMBE le condizioni: SEO_INDEXABLE === "true" (scelta esplicita di rilascio)
  * e richiesta arrivata sul dominio canonico. Gli alias Netlify (palazzogualbes.netlify.app, permalink, anteprime)
  * restano noindex anche con il flag attivo.
  */
 export const isIndexable = (seoIndexable: string | undefined, host: string | null | undefined) =>
-  seoIndexable === "true" && normalizeHost(host) === CANONICAL_HOST;
+  seoIndexable === "true" && isCanonicalHost(host);

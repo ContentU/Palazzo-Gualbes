@@ -22,7 +22,7 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
   useEffect(() => { startedAt.current = Date.now(); }, []);
   const form = useRef<HTMLFormElement>(null);
   const [bad, setBad] = useState<string[]>([]);
-  const [noteKey, setNoteKey] = useState<"reply" | "fixFields" | "sendError">("reply");
+  const [noteKey, setNoteKey] = useState<"reply" | "fixFields" | "sendError" | "sendUncertain">("reply");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -38,12 +38,20 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
     }
     const v = Object.fromEntries(new FormData(form.current!)) as Record<string, string>;
     setSending(true);
+    let res: Response;
     try {
-      const res = await fetch("/api/contact", {
+      res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...v, lang, ospiti: Number(v.ospiti), privacy: true, t: Date.now() - startedAt.current }),
       });
+    } catch {
+      // rete interrotta durante la richiesta: il server potrebbe averla ricevuta → esito incerto, non "riprova"
+      setNoteKey("sendUncertain");
+      setSending(false);
+      return;
+    }
+    try {
       // conferma solo con 200 e { ok: true }: il server risponde così solo dopo che l'SMTP ha accettato il destinatario
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; fields?: unknown } | null;
       if (res.ok && data?.ok === true) {
@@ -55,6 +63,11 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
         setBad(fields);
         setNoteKey("fixFields");
         form.current?.querySelector<HTMLElement>(`#${fields[0]}`)?.focus();
+        return;
+      }
+      // 504 (timeout SMTP del server o del gateway): l'email potrebbe essere partita → non invitare a reinviare
+      if (res.status === 504 || data?.error === "send_uncertain") {
+        setNoteKey("sendUncertain");
         return;
       }
       throw new Error(String(res.status));
@@ -120,7 +133,7 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
                 <span>{f.consentBefore}<a href="#top" className="underline">{f.consentLink}</a>{f.consentAfter}</span>
               </label>
               <div className="col-span-full flex justify-between items-center gap-5 flex-wrap">
-                <span role={noteKey === "sendError" ? "alert" : undefined} className={`text-caption ${noteKey === "sendError" ? "text-red" : "text-ink/70"}`}>{f[noteKey]}</span>
+                <span role={noteKey === "sendError" || noteKey === "sendUncertain" ? "alert" : undefined} className={`text-caption ${noteKey === "sendError" || noteKey === "sendUncertain" ? "text-red" : "text-ink/70"}`}>{f[noteKey]}</span>
                 <Button type="submit" disabled={sending} aria-busy={sending}>{sending ? f.sending : f.submit}</Button>
               </div>
             </>

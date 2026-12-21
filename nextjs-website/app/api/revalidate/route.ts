@@ -5,8 +5,11 @@ import { methodNotAllowed } from "@/lib/http";
 import { createRevalidateHandler } from "@/lib/revalidate/handler";
 
 // Webhook di Sanity: alla pubblicazione invalida la cache del tipo modificato (tag = _type, elenco in lib/cache-tags.ts).
-// Senza SANITY_REVALIDATE_SECRET risponde 503 (chiuso); firma verificata da next-sanity/webhook. Vedi API-SECURITY.md.
+// Solo deploy di produzione (403 altrove); senza SANITY_REVALIDATE_SECRET 503 (chiuso); firma verificata da
+// next-sanity/webhook e valida al massimo 10 minuti (anti-replay). Vedi API-SECURITY.md.
 const handler = createRevalidateHandler({
+  // fissato durante la build da next.config.ts (CONTEXT di Netlify): solo il deploy di produzione invalida
+  deployContext: process.env.NETLIFY_BUILD_CONTEXT,
   secret: process.env.SANITY_REVALIDATE_SECRET,
   parseBody: (req, secret, wait) => parseBody(req as NextRequest, secret, wait),
   // expire: 0 → la prossima visita rigenera subito i contenuti (nessun contenuto vecchio servito dopo la pubblicazione)

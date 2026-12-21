@@ -8,7 +8,7 @@ test("indicizzazione solo con SEO_INDEXABLE=true E host canonico", () => {
   assert.equal(isIndexable("true", CANONICAL_HOST), true);
   assert.equal(isIndexable("true", "www.palazzogualbes.it:443"), true);
   assert.equal(isIndexable("true", "WWW.PALAZZOGUALBES.IT"), true);
-  for (const host of ["palazzogualbes.netlify.app", "main--palazzogualbes.netlify.app", "deploy-preview-3--palazzogualbes.netlify.app", "palazzogualbes.it", "www.palazzogualbes.it.evil.example", "", null, undefined]) {
+  for (const host of ["palazzogualbes.netlify.app", "main--palazzogualbes.netlify.app", "deploy-preview-3--palazzogualbes.netlify.app", "palazzogualbes.it", "www.palazzogualbes.it.evil.example", "www.palazzogualbes.it:8443", "www.palazzogualbes.it.", "x.www.palazzogualbes.it", "", null, undefined]) {
     assert.equal(isIndexable("true", host), false, String(host));
   }
   for (const flag of [undefined, "", "1", "TRUE", "yes", "false"]) assert.equal(isIndexable(flag, CANONICAL_HOST), false, String(flag));
