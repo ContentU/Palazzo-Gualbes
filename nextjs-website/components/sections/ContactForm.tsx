@@ -8,6 +8,10 @@ import { useLang, useUi } from "@/components/site/LangProvider";
 import type { ContactPage } from "@/content/types";
 
 const sel = `${inputCls} select-arrow pr-5`;
+// campo segnalato dal server (/api/contact) → id dell'input da evidenziare
+const FIELD_ID: Record<string, string> = {
+  nome: "f-nome", email: "f-mail", tel: "f-tel", apt: "f-apt", arrivo: "f-in", partenza: "f-out", ospiti: "f-osp", motivo: "f-mot", msg: "f-msg", privacy: "f-priv",
+};
 
 // Contatti: info + form. Invia a /api/contact (SMTP Aruba); la conferma compare solo se il server ha davvero inviato l'email.
 // apartments: titoli delle suite pubblicate (da Sanity), per la tendina "Appartamento"
@@ -40,8 +44,20 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...v, lang, ospiti: Number(v.ospiti), privacy: true, t: Date.now() - startedAt.current }),
       });
-      if (!res.ok) throw new Error(String(res.status));
-      setSent(true);
+      // conferma solo con 200 e { ok: true }: il server risponde così solo dopo che l'SMTP ha accettato il destinatario
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; fields?: unknown } | null;
+      if (res.ok && data?.ok === true) {
+        setSent(true);
+        return;
+      }
+      const fields = res.status === 400 && Array.isArray(data?.fields) ? data.fields.map((k) => FIELD_ID[String(k)]).filter(Boolean) : [];
+      if (fields.length) {
+        setBad(fields);
+        setNoteKey("fixFields");
+        form.current?.querySelector<HTMLElement>(`#${fields[0]}`)?.focus();
+        return;
+      }
+      throw new Error(String(res.status));
     } catch {
       setNoteKey("sendError");
     } finally {
@@ -77,19 +93,19 @@ export default function ContactForm({ info, formTitle, formText, apartments }: P
             </div>
           ) : (
             <>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-nome">{f.name}</label><input className={cls("f-nome")} id="f-nome" name="nome" required autoComplete="name" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-mail">{f.email}</label><input className={cls("f-mail")} id="f-mail" name="email" type="email" required autoComplete="email" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-tel">{f.phone}</label><input className={inputCls} id="f-tel" name="tel" type="tel" autoComplete="tel" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-nome">{f.name}</label><input className={cls("f-nome")} id="f-nome" name="nome" required maxLength={100} autoComplete="name" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-mail">{f.email}</label><input className={cls("f-mail")} id="f-mail" name="email" type="email" required maxLength={200} autoComplete="email" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-tel">{f.phone}</label><input className={cls("f-tel")} id="f-tel" name="tel" type="tel" maxLength={40} autoComplete="tel" /></div>
               <div className={fieldCls}><label className={labelCls} htmlFor="f-apt">{f.apartment}</label>
                 <select className={sel} id="f-apt" name="apt"><option>{f.noPreference}</option>{apartments.map((a) => <option key={a}>{a}</option>)}</select></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-in">{f.arrival}</label><input className={inputCls} id="f-in" name="arrivo" type="date" /></div>
-              <div className={fieldCls}><label className={labelCls} htmlFor="f-out">{f.departure}</label><input className={inputCls} id="f-out" name="partenza" type="date" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-in">{f.arrival}</label><input className={cls("f-in")} id="f-in" name="arrivo" type="date" /></div>
+              <div className={fieldCls}><label className={labelCls} htmlFor="f-out">{f.departure}</label><input className={cls("f-out")} id="f-out" name="partenza" type="date" /></div>
               <div className={fieldCls}><label className={labelCls} htmlFor="f-osp">{f.guests}</label>
                 <select className={sel} id="f-osp" name="ospiti" defaultValue="2">{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></div>
               <div className={fieldCls}><label className={labelCls} htmlFor="f-mot">{f.reason}</label>
                 <select className={sel} id="f-mot" name="motivo">{f.reasons.map((r) => <option key={r}>{r}</option>)}</select></div>
               <div className={`${fieldCls} col-span-full`}><label className={labelCls} htmlFor="f-msg">{f.message}</label>
-                <textarea className={`${inputCls} resize-y min-h-30`} id="f-msg" name="msg" rows={4} placeholder={f.messagePlaceholder} /></div>
+                <textarea className={cls("f-msg", `${inputCls} resize-y min-h-30`)} id="f-msg" name="msg" rows={4} maxLength={4000} placeholder={f.messagePlaceholder} /></div>
               {/* campo trappola antispam: invisibile e fuori dalla tastiera, i bot lo compilano */}
               <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
                 <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>

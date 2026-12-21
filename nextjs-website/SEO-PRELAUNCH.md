@@ -34,7 +34,7 @@ Set `SEO_INCLUDE_JOURNAL_ARTICLES=true` **only** after all indexable blog articl
 3. Production preview with canonical Host + flag: inspect metadata and canonical on all routes, robots.txt allows public URLs, sitemap URLs point only at www domain and resolve 200.
 4. Validate JSON-LD against Schema.org and Google's relevant validators. Confirm `Hotel` matches legal classification, contact/address and imagery.
 5. Verify Sanity title/description/alt fields, correct suite names and room capacity.
-6. Verify real contact-form delivery; current `ContactForm.tsx` only shows a false success without sending. This is a separate **launch blocker**.
+6. Verify real contact-form delivery on the canonical domain after release (one controlled test, see `API-SECURITY.md`). The form sends real email only from the production deploy on `www.palazzogualbes.it`; staging aliases and previews answer `delivery_disabled`. This remains a **launch blocker** until verified.
 7. Replace placeholder legal links `#top`, validate consent/cookie management, replace demo social/profile URLs.
 8. Smoke-test Beddy booking on desktop and mobile before opening bookings, even if optimization is deferred.
 9. Translate page content inside Sanity with approved English URLs and publish reciprocal hreflang only when both language versions exist.
