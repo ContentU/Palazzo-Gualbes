@@ -6,7 +6,7 @@ import { gsap, useGSAP, E, reduceMotion } from "@/lib/motion";
 import type { Suite } from "@/content/types";
 
 // Hero scheda suite: ingresso orchestrato, poi la foto si ingrandisce con lo scroll
-export default function SuiteHero({ title, subtitle, cover, text, specs }: Pick<Suite, "title" | "subtitle" | "cover" | "text" | "specs">) {
+export default function SuiteHero({ title, subtitle, cover, text, specs, cin }: Pick<Suite, "title" | "subtitle" | "cover" | "text" | "specs" | "cin">) {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -37,7 +37,10 @@ export default function SuiteHero({ title, subtitle, cover, text, specs }: Pick<
           <Photo {...cover} priority sizes="(min-width: 901px) 84vw, 100vw" className="absolute! inset-0" imgClass="object-[50%_30%] origin-[50%_40%]" />
           <div data-foot className="absolute z-2 inset-x-[clamp(14px,2.4%,32px)] bottom-[clamp(16px,3vw,41px)] flex flex-col items-start gap-5 text-white lg:flex-row lg:justify-between lg:items-end">
             <p className="font-display font-book text-lead max-w-[16em]">{text}</p>
-            <span className="font-bold text-micro lg:whitespace-nowrap">{specs}</span>
+            <span className="font-bold text-micro lg:whitespace-nowrap lg:text-right">
+              {specs}
+              {cin && <span className="block font-normal mt-1">CIN {cin}</span>}
+            </span>
           </div>
         </div>
       </div>

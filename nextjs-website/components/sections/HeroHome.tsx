@@ -1,6 +1,5 @@
 "use client";
 
-import LocalLink from "@/components/site/LocalLink";
 import { useUi } from "@/components/site/LangProvider";
 import Image from "next/image";
 import { useRef } from "react";
@@ -25,21 +24,6 @@ export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
   const white = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLDivElement>(null);
   const rev = useRef<HTMLDivElement>(null);
-  const foot = (
-    <>
-      <p className="font-display font-book text-lead max-w-[15em]">{hero.text}</p>
-      <LocalLink href={hero.ctaHref} className="group inline-flex flex-col items-start lg:items-end justify-center min-h-11 font-semibold text-body leading-none">
-        <span className="inline-flex items-start gap-[3px]">
-          {hero.cta}
-          <svg viewBox="0 0 12 12" aria-hidden="true" className="size-[.6em] transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-            <path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-          </svg>
-        </span>
-        <u className="underline decoration-[1.5px] underline-offset-4">{hero.ctaUnderline}</u>
-      </LocalLink>
-    </>
-  );
-
   useGSAP(
     () => {
       if (reduceMotion()) return;
@@ -85,12 +69,9 @@ export default function HeroHome({ hero }: { hero: HomePage["hero"] }) {
             <Image src={hero.image.src} alt={hero.image.alt} fill priority sizes="(min-width: 901px) 70vw, 100vw" className="object-cover object-[50%_35%]" />
             <div className="absolute inset-0 bg-black/22" />
           </div>
-          <div data-foot className={`absolute z-3 left-[clamp(16px,1.7%,24px)] right-[clamp(16px,5%,64px)] bottom-[clamp(16px,4%,40px)] flex flex-col items-start gap-6 text-white lg:flex-row lg:justify-between lg:items-end max-lg:hidden`}>
-            {foot}
-          </div>
         </div>
-        {/* da mobile testo e prenotazione stanno sotto la foto (versione B scelta l'11/12), con un vero pulsante */}
-        <div data-foot className="lg:hidden relative z-3 w-(--iw) mx-auto mt-6 grid gap-5 justify-items-start text-ink">
+        {/* testo e prenotazione sotto la foto, con un vero pulsante: da mobile dall'11/12, anche da desktop dal 21/12 */}
+        <div data-foot className="relative z-3 w-(--iw) mx-auto mt-6 grid gap-5 justify-items-start text-ink lg:mt-[clamp(24px,2.4vw,40px)] lg:flex lg:justify-between lg:items-end lg:gap-10">
           <p className="font-display font-book text-lead max-w-[18em]">{hero.text}</p>
           <Button href={hero.ctaHref}>{hero.cta} {hero.ctaUnderline}</Button>
         </div>

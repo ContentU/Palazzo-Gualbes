@@ -24,7 +24,8 @@ const icons: Record<string, React.ReactNode> = {
 
 const h3 = "font-display font-black text-body text-logo mb-2";
 
-export default function Footer({ site }: { site: SiteSettings }) {
+// cins: codice identificativo nazionale di ogni unità, obbligatorio per le locazioni turistiche
+export default function Footer({ site, cins = [] }: { site: SiteSettings; cins?: { title: string; cin: string }[] }) {
   return (
     <footer className="px-edge pt-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-[clamp(0px,.9vw,12px)] pb-[clamp(28px,2.6vw,36px)] border-b border-logo">
@@ -60,7 +61,9 @@ export default function Footer({ site }: { site: SiteSettings }) {
         </ul>
       </div>
       <div className="flex justify-between gap-4 flex-wrap text-caption pt-7 pb-[calc(28px+env(safe-area-inset-bottom,0px))] border-t border-line">
-        <span>{site.copyright}</span><span>{site.credits}</span>
+        <span>{site.copyright}</span>
+        {cins.length > 0 && <span>{cins.map((c) => `CIN ${c.title} ${c.cin}`).join(" · ")}</span>}
+        <span>{site.credits}</span>
       </div>
     </footer>
   );

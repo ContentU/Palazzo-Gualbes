@@ -22,7 +22,7 @@ const P = (...paras: string[]) => paras.join("\n\n");
 const COPY: Record<string, Record<string, string | string[]>> = {
   homePage: {
     "hero.title": ["Your home", "in the heart", "of Palermo."],
-    "hero.text": "Four design-led apartments in a historic palazzo, with handcrafted details, contemporary comfort and the pleasure of experiencing the city.",
+    "hero.text": "Design-led apartments in a historic palazzo, with handcrafted details, contemporary comfort and the pleasure of experiencing the city.",
     "hero.cta": "Book",
     "hero.ctaUnderline": "your stay",
     "mainText.title": "A story to live in",

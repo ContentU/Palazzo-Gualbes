@@ -20,6 +20,7 @@ export const suiteType = defineType({
     photo("cover"),
     txt("text"),
     str("specs"),
+    defineField({ name: "cin", title: "CIN", description: "Codice Identificativo Nazionale dell'unità: compare nella pagina della suite e nel footer", type: "string" }),
     obj("intro", [str("title"), txt("text"), photo("image")]),
     defineField({ name: "gallery", type: "array", of: [{ type: "photo" }] }),
     obj("stay", [str("title"), list("features", "feature", [str("label"), txt("text"), lines("items")])]),

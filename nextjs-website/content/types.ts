@@ -94,6 +94,7 @@ export type Suite = {
   cover: Img;
   text: string;
   specs: string;
+  cin?: string;
   intro: IntroData["intro"];
   gallery: Img[];
   stay: { title?: string; features: { label: string; text?: string; items: string[] }[] };

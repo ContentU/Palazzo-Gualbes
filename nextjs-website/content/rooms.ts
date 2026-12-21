@@ -4,10 +4,10 @@ import { foto } from "./foto";
 export const rooms: RoomsPage = {
   seo: {
     title: "Suite e appartamenti nel centro di Palermo",
-    description: "Quattro appartamenti indipendenti e di design nel centro storico di Palermo, con ambienti curati, materiali naturali e comfort.",
+    description: "Appartamenti indipendenti e di design nel centro storico di Palermo, con ambienti curati, materiali naturali e comfort.",
   },
   title: "Suite e appartamenti a Palermo",
-  lead: "Quattro appartamenti indipendenti in un palazzo storico, progettati per offrire ambienti curati, comfort e libertà nel cuore della città.",
+  lead: "Appartamenti indipendenti in un palazzo storico, progettati per offrire ambienti curati, comfort e libertà nel cuore della città.",
   intro: {
     title: "Lo spazio giusto per il tuo soggiorno",
     text: [
