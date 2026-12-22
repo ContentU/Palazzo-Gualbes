@@ -26,8 +26,10 @@ test("parseHtml legge title, robots, canonical, hreflang, OG e JSON-LD", () => {
   assert.ok(p.jsonld.every((x: { ok: boolean }) => x.ok));
 });
 
-test("auditPage: pagina corretta in preview non ha errori", () => {
-  const r = auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page(), expect: "preview" });
+const stripProdOnly = (html: string) => html.replace(/<link rel="(canonical|alternate)"[^>]*>/g, "");
+
+test("auditPage: pagina corretta in produzione non ha errori", () => {
+  const r = auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page({ robots: "index, follow" }), expect: "production" });
   assert.deepEqual(r.errors, []);
   assert.ok(r.warnings.some((w: string) => w.includes("H2→H4")));
 });
@@ -39,14 +41,19 @@ test("auditPage: noindex in produzione, H1 doppio, alt mancante, JSON-LD rotto, 
   for (const s of ["produzione con noindex", "2 H1", "senza attributo alt", "JSON-LD non valido", 'html lang="it"', "og:locale it_IT"]) assert.match(all, new RegExp(s), s);
 });
 
+test("auditPage: in preview canonical e hreflang devono mancare", () => {
+  assert.deepEqual(auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: stripProdOnly(page()), expect: "preview" }).errors, []);
+  assert.match(auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page(), expect: "preview" }).errors.join(), /solo in produzione/);
+});
+
 test("auditPage: indicizzabile in preview è un errore", () => {
   const r = auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page({ robots: "index, follow" }), expect: "preview" });
   assert.ok(r.errors.includes("preview indicizzabile: manca noindex"));
 });
 
 test("hreflang: reciprocità tra IT e EN", () => {
-  const it = auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page(), expect: "preview" });
-  const en = auditPage({ path: "/en/camere/suite-deluxe", status: 200, headers: {}, html: page({ lang: "en", path: "/en/camere/suite-deluxe" }), expect: "preview" });
+  const it = auditPage({ path: "/camere/suite-deluxe", status: 200, headers: {}, html: page({ robots: "index" }), expect: "production" });
+  const en = auditPage({ path: "/en/camere/suite-deluxe", status: 200, headers: {}, html: page({ lang: "en", path: "/en/camere/suite-deluxe", robots: "index" }), expect: "production" });
   assert.deepEqual(hreflangReciprocity([it, en]), []);
   assert.match(hreflangReciprocity([it])[0], /non trovato/);
 });

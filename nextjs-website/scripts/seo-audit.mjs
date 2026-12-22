@@ -124,7 +124,11 @@ export function auditPage({ path, status, headers, html, expect, origin = CANONI
     }
   }
 
-  if (!p.canonical) errors.push("canonical mancante");
+  // canonical, hreflang, og:url e og:image escono solo in produzione (isPublicProduction): in preview devono mancare
+  const prod = expect === "production";
+  if (!prod) {
+    if (p.canonical || Object.keys(p.alternates).length) errors.push("preview con canonical/hreflang (devono uscire solo in produzione)");
+  } else if (!p.canonical) errors.push("canonical mancante");
   else if (p.canonical.replace(/\/$/, "") !== expectedCanonical.replace(/\/$/, "")) errors.push(`canonical ${p.canonical} (atteso ${expectedCanonical})`);
 
   const xRobots = get("x-robots-tag");
@@ -133,7 +137,9 @@ export function auditPage({ path, status, headers, html, expect, origin = CANONI
   if (expect === "production" && noindex) errors.push(`produzione con noindex (meta: ${p.robots ?? "-"}, header: ${xRobots ?? "-"})`);
 
   const alt = p.alternates;
-  if (Object.keys(alt).length) {
+  if (!prod) {
+    // niente da verificare: assenza già controllata sopra
+  } else if (Object.keys(alt).length) {
     for (const k of ["it", "en", "x-default"]) if (!alt[k]) errors.push(`hreflang ${k} mancante`);
     if (alt[lang] && alt[lang].replace(/\/$/, "") !== expectedCanonical.replace(/\/$/, "")) errors.push(`hreflang ${lang} non punta a sé stessa (${alt[lang]})`);
     if (alt["x-default"] && alt.it && alt["x-default"] !== alt.it) warnings.push("x-default diverso dalla versione italiana");
@@ -143,7 +149,10 @@ export function auditPage({ path, status, headers, html, expect, origin = CANONI
     warnings.push("nessun hreflang (pagina solo italiana)");
   }
 
-  for (const k of ["og:title", "og:description", "og:url", "og:image", "og:locale"]) if (!p.og[k]) errors.push(`${k} mancante`);
+  for (const k of ["og:title", "og:locale"]) if (!p.og[k]) errors.push(`${k} mancante`);
+  if (!p.og["og:description"]) warnings.push("og:description mancante");
+  if (prod && !p.og["og:url"]) errors.push("og:url mancante");
+  if (prod && !p.og["og:image"]) warnings.push("og:image mancante (anteprima social senza foto)");
   if (p.og["og:locale"] && !p.og["og:locale"].startsWith(lang)) errors.push(`og:locale ${p.og["og:locale"]} su pagina ${lang}`);
   if (!p.twitter["twitter:card"]) warnings.push("twitter:card mancante");
 
@@ -304,4 +313,4 @@ async function main(argv) {
   process.exit(errorCount ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
+if (typeof process !== "undefined" && import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
