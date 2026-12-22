@@ -1,19 +1,39 @@
 "use client";
 
 import LocalLink from "@/components/site/LocalLink";
-import { useUi } from "./LangProvider";
+import { useLang, useUi } from "./LangProvider";
+import LangSwitch from "./LangSwitch";
 import Image from "next/image";
-import type { RefObject } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, type RefObject } from "react";
+import { localizeHref } from "@/lib/i18n";
 import Button from "@/components/ui/Button";
 import type { SiteSettings } from "@/content/types";
 
-type Props = { site: SiteSettings; open: boolean; closeRef: RefObject<HTMLButtonElement | null>; onClose: () => void };
+type Props = { site: SiteSettings; englishPaths: string[]; open: boolean; closeRef: RefObject<HTMLButtonElement | null>; onClose: () => void };
 
 const info = "inline bg-underline bg-[length:0_1px] transition-[background-size] duration-400 ease-out hover:bg-[length:100%_1px]";
 const label = "block font-display font-semibold text-micro tracking-caps uppercase opacity-70 mb-0.5";
 
-export default function Menu({ site, open, closeRef, onClose }: Props) {
+export default function Menu({ site, englishPaths, open, closeRef, onClose }: Props) {
   const t = useUi();
+  const lang = useLang();
+  const router = useRouter();
+
+  // A menu chiuso le voci sono fuori dal viewport (traslate e ritagliate), quindi <Link> non le precarica e le
+  // precarica solo a menu aperto: un clic rapido aspettava la risposta del server (fino a ~2,5 s a funzione fredda)
+  // con il menu già chiuso, e sembrava non funzionare. Le precarichiamo noi, a pagina caricata e con il browser libero.
+  const hrefs = site.menu.map((l) => localizeHref(l.href, lang)).join("|");
+  useEffect(() => {
+    const warm = () => hrefs.split("|").forEach((h) => h.startsWith("/") && router.prefetch(h));
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(warm, { timeout: 3000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(warm, 1500);
+    return () => clearTimeout(id);
+  }, [hrefs, router]);
+
   return (
     <nav
       id="menu"
@@ -25,6 +45,10 @@ export default function Menu({ site, open, closeRef, onClose }: Props) {
       }`}
     >
       <div className="relative grid content-center px-edge">
+        {/* da mobile e tablet il selettore di lingua dell'header non c'è: sta qui, in alto a destra */}
+        <div className="lg:hidden absolute top-[calc(28px+env(safe-area-inset-top,0px))] right-edge">
+          <LangSwitch englishPaths={englishPaths} variant="menu" onNavigate={onClose} />
+        </div>
         <button
           ref={closeRef}
           className="group absolute top-[calc(28px+env(safe-area-inset-top,0px))] left-edge size-11 grid place-items-center text-olive"
