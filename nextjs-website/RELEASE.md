@@ -13,18 +13,24 @@
 
 ## Il deploy che serviva codice vecchio (causa)
 
-È successo due volte sulla PR #4, sempre con lo stesso schema:
+È successo due volte sulla PR #4:
 
-| Commit | Funzione rispetto al deploy prima | Asset cambiati | Risultato |
+| Commit | Funzione rispetto al deploy precedente | Asset cambiati | Contenuto servito |
 |---|---|---|---|
-| 756514e (selettore lingua) | +4 byte | 1 | codice nuovo assente |
+| 756514e (selettore lingua) | +4 byte | 1 | codice nuovo assente, anche su render nuovi |
 | 63d0658 (commit vuoto) | +1.977 byte | 4 | codice nuovo presente |
-| baf301b (404) | +890 byte | 3 | codice nuovo presente |
-| 9345d12 (JSON-LD) | +65 byte | 1 | codice nuovo assente |
+| baf301b (404) | +890 byte | 3 | codice nuovo presente (404 verificati) |
+| 9345d12 (JSON-LD) | +65 byte | 1 | JSON-LD vecchio sull'alias, anche con URL mai richiesti prima |
 
-Il codice vecchio usciva anche dal **permalink** del deploy e da richieste mai viste prima (URL con query nuove), dove le cache di runtime e la CDN sono vuote. Quindi il problema stava nel **bundle prodotto dalla build**, non in ISR, Sanity o CDN. L'unica cache che sopravvive da una build all'altra è `.next/cache`. In Next 16 quella cache contiene anche la cache persistente di Turbopack (`turbopackFileSystemCacheForBuild`, attiva di default). Il segnale è una funzione quasi identica con "1 asset changed".
+Cosa si può escludere:
+- **Sanity**: il contenuto era corretto, mancava il codice.
+- **CDN e ISR**: le richieste erano nuove (query mai viste) e ogni deploy ha cache e blob propri.
 
-La correzione è circoscritta: viene disattivata **solo** la cache persistente di Turbopack per la build. Le build diventano un po' più lente; le cache di runtime e dei dati restano come sono.
+Il problema stava quindi nel bundle prodotto dalla build. L'unica cache che sopravvive da una build all'altra è `.next/cache`, ripristinata da Netlify. In Next 16 quella cartella contiene anche la cache persistente di Turbopack (`turbopackFileSystemCacheForBuild`, attiva di default).
+
+È la causa più probabile, ma non è dimostrata: i log di build non sono accessibili da qui. La correzione è circoscritta: viene disattivata **solo** quella cache. Le build diventano un po' più lente; le cache di runtime e dei dati restano come sono. Se il problema si ripresentasse, il passo successivo è "Clear cache and deploy" e il confronto del log di build.
+
+Nota: "1 asset changed" da solo non prova nulla, perché una modifica solo lato server cambia pochi file statici. Conta il contenuto servito dal permalink (punto 4).
 
 ## Procedura di rilascio
 
@@ -32,7 +38,6 @@ La correzione è circoscritta: viene disattivata **solo** la cache persistente d
 2. **Push sul branch della PR.** Netlify crea il deploy della preview.
 3. **Controllare il deploy giusto.** Nella pagina del deploy su Netlify, `commit_ref` deve essere il commit appena pushato.
 4. **Verificare che il codice sia davvero cambiato.**
-   - Messaggio "N assets changed" e dimensione della funzione: un cambio di codice non può valere "1 asset changed" con pochi byte di differenza.
    - Aprire il **permalink** del deploy (`https://<deploy-id>--palazzogualbes.netlify.app`), non l'alias, e controllare la modifica attesa.
    - Se non c'è: su Netlify usare "Retry deploy → Clear cache and deploy". Non serve un commit vuoto.
 5. **Lanciare l'audit SEO sulla preview:**
