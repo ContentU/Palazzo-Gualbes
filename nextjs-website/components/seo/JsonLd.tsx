@@ -28,6 +28,8 @@ export function hotelSchema(site: SiteSettings, lang: Lang = DEFAULT_LANG): Reco
     address: {
       "@type": "PostalAddress",
       streetAddress: site.street,
+      // CAP preso dal campo "città" approvato in Sanity ("90134 Palermo"), mai inventato
+      ...(postalCode(site.city) ? { postalCode: postalCode(site.city) } : {}),
       addressLocality: "Palermo",
       addressRegion: "Sicilia",
       addressCountry: "IT",
@@ -39,12 +41,17 @@ export function hotelSchema(site: SiteSettings, lang: Lang = DEFAULT_LANG): Reco
   };
 }
 
+const postalCode = (city: string) => /\b\d{5}\b/.exec(city ?? "")?.[0];
+
+// @id della suite uguale in italiano e in inglese (URL italiano canonico): è la stessa camera, cambia solo la pagina
+export const roomId = (slug: string) => `${absoluteUrl(`/camere/${encodeURIComponent(slug)}`)}#room`;
+
 export function roomSchema(suite: Suite, lang: Lang = DEFAULT_LANG): Record<string, unknown> {
   const pageUrl = absoluteUrl(localizePath(`/camere/${encodeURIComponent(suite.slug)}`, lang));
   return {
     "@context": "https://schema.org",
     "@type": "HotelRoom",
-    "@id": `${pageUrl}#room`,
+    "@id": roomId(suite.slug),
     name: suite.title,
     description: suite.text,
     url: pageUrl,
@@ -68,5 +75,20 @@ export function articleSchema(article: Article, lang: Lang = DEFAULT_LANG): Reco
     ...(article.cover?.src ? { image: [article.cover.src] } : {}),
     publisher: { "@id": HOTEL_ID },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+  };
+}
+
+/** briciole di pane per suite e articoli: Home → sezione (etichetta del menu in Sanity) → pagina */
+export function breadcrumbSchema(site: SiteSettings, section: "/camere" | "/journal", current: { name: string; path: string }, lang: Lang = DEFAULT_LANG): Record<string, unknown> {
+  const sectionLabel = site.menu.find((l) => l.href.replace(/\/$/, "") === section)?.label;
+  const items = [
+    { name: "Palazzo Gualbes", path: "/" },
+    ...(sectionLabel ? [{ name: sectionLabel, path: section }] : []),
+    current,
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(localizePath(it.path, lang)) })),
   };
 }
