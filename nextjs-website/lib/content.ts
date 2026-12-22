@@ -7,6 +7,7 @@ import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
 import { absoluteUrl, canonicalFor } from "@/lib/seo";
 import type { CacheTag } from "@/lib/cache-tags";
+import { EN_ARTICLE, EN_PAGE, PAGE_PATHS } from "@/lib/route-guard";
 import { DATE_LOCALE, DEFAULT_LANG, LANGS, OG_LOCALE, localizePath, type Lang } from "@/lib/i18n";
 import type {
   AboutPage, Article, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
@@ -41,8 +42,6 @@ const page = <T>(type: CacheTag) => (lang: Lang = DEFAULT_LANG) => query<T>(`*[_
 
 // Contenuti pubblicabili in inglese: una pagina o suite ha la versione /en solo con il titolo SEO inglese compilato,
 // un articolo con titolo e testo inglesi. Così non esistono mai pagine /en con testo italiano.
-const EN_PAGE = `defined(seo.title_en) && seo.title_en != ""`;
-const EN_ARTICLE = `defined(title_en) && title_en != "" && count(body_en) > 0`;
 const en = (lang: Lang, cond: string) => (lang === "en" ? ` && ${cond}` : "");
 
 // corpo dell'articolo: paragrafi → testo semplice (stessa proiezione per body e body_en)
@@ -98,11 +97,6 @@ export const getArticle = async (slug: string, lang: Lang = DEFAULT_LANG) => {
 };
 
 // ——— Versione inglese: quali pagine esistono ———
-const PAGE_PATHS: Partial<Record<CacheTag, string>> = {
-  homePage: "/", aboutPage: "/il-palazzo", storyPage: "/la-storia", roomsPage: "/camere",
-  servicesPage: "/servizi", experiencePage: "/experience", journalPage: "/journal", contactPage: "/contatti",
-};
-
 /** percorsi italiani di riferimento ("/camere", "/camere/suite"…) che hanno anche la versione /en; solo contenuti pubblicati */
 export async function getEnglishPaths(): Promise<string[]> {
   const r = await query<{ pages: string[]; suites: string[]; articles: string[] }>(
@@ -115,7 +109,7 @@ export async function getEnglishPaths(): Promise<string[]> {
     { ids: Object.keys(PAGE_PATHS) },
   );
   return [
-    ...r.pages.map((id) => PAGE_PATHS[id as CacheTag]!),
+    ...r.pages.map((id) => PAGE_PATHS[id as keyof typeof PAGE_PATHS]),
     ...r.suites.map((s) => `/camere/${encodeURIComponent(s)}`),
     ...r.articles.map((s) => `/journal/${encodeURIComponent(s)}`),
   ];
