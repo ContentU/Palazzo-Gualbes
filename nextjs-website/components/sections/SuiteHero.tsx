@@ -33,15 +33,24 @@ export default function SuiteHero({ title, subtitle, cover, text, specs, cin }: 
           <span className="block text-red line-mask"><span data-line className="block">{title}</span></span>
           {subtitle && <span className="block text-white line-mask"><span data-line className="block">{subtitle}</span></span>}
         </h1>
-        <div ref={frame} className="relative aspect-cinema overflow-hidden origin-top will-change-transform after:absolute after:inset-0 after:bg-linear-to-b after:from-black/12 after:via-black/0 after:via-40% after:to-black/28">
+        <div ref={frame} className="relative aspect-[4/3] lg:aspect-cinema overflow-hidden origin-top will-change-transform after:absolute after:inset-0 after:bg-linear-to-b after:from-black/12 after:via-black/0 after:via-40% after:to-black/28">
           <Photo {...cover} priority sizes="(min-width: 901px) 84vw, 100vw" className="absolute! inset-0" imgClass="object-[50%_30%] origin-[50%_40%]" />
-          <div data-foot className="absolute z-2 inset-x-[clamp(14px,2.4%,32px)] bottom-[clamp(16px,3vw,41px)] flex flex-col items-start gap-5 text-white lg:flex-row lg:justify-between lg:items-end">
+          {/* desktop: testo sulla foto, come prima */}
+          <div data-foot className="hidden lg:flex absolute z-2 inset-x-[clamp(14px,2.4%,32px)] bottom-[clamp(16px,3vw,41px)] flex-row justify-between items-end gap-5 text-white">
             <p className="font-display font-book text-lead max-w-[16em]">{text}</p>
-            <span className="font-bold text-micro lg:whitespace-nowrap lg:text-right">
+            <span className="font-bold text-micro whitespace-nowrap text-right">
               {specs}
               {cin && <span className="block font-normal mt-1">CIN {cin}</span>}
             </span>
           </div>
+        </div>
+        {/* mobile e tablet: sotto la foto, così testo, dati e CIN non la coprono */}
+        <div data-foot className="lg:hidden mt-6 grid gap-4 justify-items-start text-ink">
+          <p className="font-display font-book text-lead max-w-[18em]">{text}</p>
+          <span className="font-bold text-micro">
+            {specs}
+            {cin && <span className="block font-normal mt-1">CIN {cin}</span>}
+          </span>
         </div>
       </div>
     </section>
