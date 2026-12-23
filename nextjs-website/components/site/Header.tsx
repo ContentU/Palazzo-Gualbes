@@ -71,7 +71,7 @@ export default function Header({ site, englishPaths }: { site: SiteSettings; eng
           </div>
         </div>
       </header>
-      <Menu site={site} open={open} closeRef={close} onClose={() => setMenu(false)} />
+      <Menu site={site} englishPaths={englishPaths} open={open} closeRef={close} onClose={() => setMenu(false)} />
     </>
   );
 }

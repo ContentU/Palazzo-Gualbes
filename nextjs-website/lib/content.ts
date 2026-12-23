@@ -6,6 +6,8 @@ import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
 import { absoluteUrl, canonicalFor } from "@/lib/seo";
+import type { CacheTag } from "@/lib/cache-tags";
+import { EN_ARTICLE, EN_PAGE, PAGE_PATHS } from "@/lib/route-guard";
 import { DATE_LOCALE, DEFAULT_LANG, LANGS, OG_LOCALE, localizePath, type Lang } from "@/lib/i18n";
 import type {
   AboutPage, Article, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
@@ -21,7 +23,7 @@ function clean(v: unknown, lang: Lang): unknown {
   const o = v as Record<string, unknown>;
   const pick = (k: string) => (lang === "en" && hasValue(o[`${k}_en`]) ? o[`${k}_en`] : o[k]);
   if (o._type === "photo")
-    return { src: urlFor(o as Parameters<typeof urlFor>[0]).url(), alt: pick("alt"), warm: o.warm, hotspot: o.hotspot };
+    return { src: urlFor(o as Parameters<typeof urlFor>[0]).url(), alt: pick("alt"), warm: o.warm, hotspot: o.hotspot, ...(hasValue(pick("caption")) ? { caption: pick("caption") } : {}) };
   return Object.fromEntries(
     Object.keys(o)
       .filter((k) => !k.startsWith("_") && !k.endsWith("_en"))
@@ -29,19 +31,17 @@ function clean(v: unknown, lang: Lang): unknown {
   );
 }
 
-async function query<T>(groq: string, tags: string[], params: QueryParams = {}, lang: Lang = DEFAULT_LANG): Promise<T> {
+async function query<T>(groq: string, tags: CacheTag[], params: QueryParams = {}, lang: Lang = DEFAULT_LANG): Promise<T> {
   "use cache";
   cacheLife("max");
   cacheTag(...tags);
   return clean(await client.fetch(groq, params), lang) as T;
 }
 
-const page = <T>(type: string) => (lang: Lang = DEFAULT_LANG) => query<T>(`*[_id == $type][0]`, [type], { type }, lang);
+const page = <T>(type: CacheTag) => (lang: Lang = DEFAULT_LANG) => query<T>(`*[_id == $type][0]`, [type], { type }, lang);
 
 // Contenuti pubblicabili in inglese: una pagina o suite ha la versione /en solo con il titolo SEO inglese compilato,
 // un articolo con titolo e testo inglesi. Così non esistono mai pagine /en con testo italiano.
-const EN_PAGE = `defined(seo.title_en) && seo.title_en != ""`;
-const EN_ARTICLE = `defined(title_en) && title_en != "" && count(body_en) > 0`;
 const en = (lang: Lang, cond: string) => (lang === "en" ? ` && ${cond}` : "");
 
 // corpo dell'articolo: paragrafi → testo semplice (stessa proiezione per body e body_en)
@@ -97,11 +97,6 @@ export const getArticle = async (slug: string, lang: Lang = DEFAULT_LANG) => {
 };
 
 // ——— Versione inglese: quali pagine esistono ———
-const PAGE_PATHS: Record<string, string> = {
-  homePage: "/", aboutPage: "/il-palazzo", storyPage: "/la-storia", roomsPage: "/camere",
-  servicesPage: "/servizi", experiencePage: "/experience", journalPage: "/journal", contactPage: "/contatti",
-};
-
 /** percorsi italiani di riferimento ("/camere", "/camere/suite"…) che hanno anche la versione /en; solo contenuti pubblicati */
 export async function getEnglishPaths(): Promise<string[]> {
   const r = await query<{ pages: string[]; suites: string[]; articles: string[] }>(
@@ -110,11 +105,11 @@ export async function getEnglishPaths(): Promise<string[]> {
       "suites": *[_type == "suite" && ${EN_PAGE}].slug.current,
       "articles": *[_type == "article" && ${EN_ARTICLE}].slug.current
     }`,
-    [...Object.keys(PAGE_PATHS), "suite", "article"],
+    [...(Object.keys(PAGE_PATHS) as CacheTag[]), "suite", "article"],
     { ids: Object.keys(PAGE_PATHS) },
   );
   return [
-    ...r.pages.map((id) => PAGE_PATHS[id]),
+    ...r.pages.map((id) => PAGE_PATHS[id as keyof typeof PAGE_PATHS]),
     ...r.suites.map((s) => `/camere/${encodeURIComponent(s)}`),
     ...r.articles.map((s) => `/journal/${encodeURIComponent(s)}`),
   ];
