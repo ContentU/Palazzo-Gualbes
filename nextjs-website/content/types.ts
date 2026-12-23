@@ -2,7 +2,7 @@
 // I testi lunghi (campi "text", "lead"…) vanno a capo per separare i paragrafi.
 
 /** hotspot: punto focale scelto in Studio (0–1) */
-export type Img = { src: string; alt: string; warm?: boolean; hotspot?: { x: number; y: number } };
+export type Img = { src: string; alt: string; warm?: boolean; hotspot?: { x: number; y: number }; caption?: string };
 export type LinkItem = { label: string; href: string };
 /** meta title e meta description della pagina */
 export type Seo = { title?: string; description?: string };

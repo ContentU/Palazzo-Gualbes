@@ -23,7 +23,7 @@ function clean(v: unknown, lang: Lang): unknown {
   const o = v as Record<string, unknown>;
   const pick = (k: string) => (lang === "en" && hasValue(o[`${k}_en`]) ? o[`${k}_en`] : o[k]);
   if (o._type === "photo")
-    return { src: urlFor(o as Parameters<typeof urlFor>[0]).url(), alt: pick("alt"), warm: o.warm, hotspot: o.hotspot };
+    return { src: urlFor(o as Parameters<typeof urlFor>[0]).url(), alt: pick("alt"), warm: o.warm, hotspot: o.hotspot, ...(hasValue(pick("caption")) ? { caption: pick("caption") } : {}) };
   return Object.fromEntries(
     Object.keys(o)
       .filter((k) => !k.startsWith("_") && !k.endsWith("_en"))

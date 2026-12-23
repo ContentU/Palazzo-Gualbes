@@ -38,6 +38,7 @@ export const photoType = defineType({
   fields: [
     defineField({ name: "alt", title: "Testo alternativo", type: "string", validation: (r) => r.required() }),
     defineField({ name: "warm", title: "Grana calda", type: "boolean" }),
+    defineField({ name: "caption", title: "Didascalia", type: "string", description: "Facoltativa: fonte o descrizione visibile sulla foto" }),
   ],
 });
 
