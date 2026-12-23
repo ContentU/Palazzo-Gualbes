@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { evolve, bricolage } from "../fonts";
 import { isPublicProduction, PUBLIC_SITE_URL } from "@/lib/seo";
 import { LANGS, OG_LOCALE } from "@/lib/i18n";
 import { langOf } from "@/lib/lang";
 import { LangProvider } from "@/components/site/LangProvider";
 import "../globals.css";
+
+const COOKIE_SCRIPT_SRC = "https://cdn.cookie-script.com/s/dfa75f6c0dc391b90fce9355a66049ee.js";
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -33,6 +36,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} suppressHydrationWarning className={`${evolve.variable} ${bricolage.variable}`}>
       <body>
+        {/* banner cookie (Cookie-Script): prima di tutto il resto, la lingua la legge da <html lang> */}
+        <Script src={COOKIE_SCRIPT_SRC} strategy="beforeInteractive" charSet="UTF-8" />
         <LangProvider lang={lang}>{children}</LangProvider>
       </body>
     </html>
