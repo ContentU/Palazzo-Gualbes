@@ -10,7 +10,7 @@ import type { SchemaTypeDefinition } from "sanity";
 type Def = Record<string, unknown> & { name?: string; type?: string; title?: string; fields?: Def[]; of?: Def[] };
 
 // campi che non hanno una versione inglese
-const SKIP = new Set(["slug", "href", "ctaHref", "bookHref", "email", "num", "date", "readingTime", "logos"]);
+const SKIP = new Set(["slug", "href", "ctaHref", "bookHref", "email", "num", "date", "readingTime", "logos", "reportScript"]);
 
 const startCase = (n: string) => n.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 const label = (f: Def) => `${(f.title as string | undefined) ?? startCase(f.name!)} (EN)`;
@@ -47,6 +47,6 @@ export function withEnglish(types: SchemaTypeDefinition[]): SchemaTypeDefinition
   return types.map((t) => {
     const d = t as unknown as Def;
     if (!d.fields) return t;
-    return { ...d, fields: fieldsEn(d.fields, d.name === "article") } as unknown as SchemaTypeDefinition;
+    return { ...d, fields: fieldsEn(d.fields, ["article", "privacyPage", "cookiePage"].includes(d.name!)) } as unknown as SchemaTypeDefinition;
   });
 }

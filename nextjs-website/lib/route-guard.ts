@@ -11,6 +11,7 @@
 export const PAGE_PATHS = {
   homePage: "/", aboutPage: "/il-palazzo", storyPage: "/la-storia", roomsPage: "/camere",
   servicesPage: "/servizi", experiencePage: "/experience", journalPage: "/journal", contactPage: "/contatti",
+  privacyPage: "/privacy-policy", cookiePage: "/cookie-policy",
 } as const;
 export type PageId = keyof typeof PAGE_PATHS;
 

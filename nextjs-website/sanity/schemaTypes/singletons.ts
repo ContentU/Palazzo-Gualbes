@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 import {
   aboutTextFields, heroFields, introFields, leavesFields, lines, link, links, list, mainTextFields, obj, photo, seo, servicesFields, str, txt,
 } from "./fields";
@@ -140,5 +140,38 @@ export const contactPageType = defineType({
     txt("formText"),
     obj("arrive", [str("title"), txt("text"), link("link"), obj("note", [str("title"), txt("text")])]),
     list("faq", "faqItem", [str("num"), str("title"), txt("text"), list("details", "detail", [str("term"), txt("desc")])]),
+  ],
+});
+
+// Pagine legali: titolo, introduzione e testo a paragrafi con titoli (stesso formato degli articoli del Journal)
+const legalBody = () =>
+  defineField({
+    name: "body",
+    type: "array",
+    of: [
+      defineArrayMember({ type: "block", styles: [{ title: "Normale", value: "normal" }], lists: [], marks: { decorators: [], annotations: [] } }),
+      defineArrayMember({ name: "h2", title: "Titolo", type: "object", fields: [str("num"), str("text")], preview: { select: { title: "text", subtitle: "num" } } }),
+    ],
+  });
+
+export const privacyPageType = defineType({
+  name: "privacyPage",
+  title: "Privacy Policy",
+  type: "document",
+  preview: named("Privacy Policy"),
+  fields: [seo(), str("title"), txt("lead"), legalBody()],
+});
+
+export const cookiePageType = defineType({
+  name: "cookiePage",
+  title: "Cookie Policy",
+  type: "document",
+  preview: named("Cookie Policy"),
+  fields: [
+    seo(),
+    str("title"),
+    txt("lead"),
+    legalBody(),
+    defineField({ name: "reportScript", title: "Codice report Cookie-Script (URL dello script)", type: "string", description: "Da Cookie-Script → Install → Cookie report code: incolla solo l'indirizzo src dello script" }),
   ],
 });

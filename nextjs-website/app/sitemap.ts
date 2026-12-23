@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!(await isPublicProduction())) return [];
 
   const fixed = [
-    "/", "/il-palazzo", "/la-storia", "/camere", "/servizi",
+    "/", "/il-palazzo", "/la-storia", "/camere", "/servizi", "/privacy-policy", "/cookie-policy",
     "/experience", "/journal", "/contatti",
   ];
   // Pagine con versione inglese (testi EN pubblicati in Sanity): ogni coppia IT/EN è elencata con gli hreflang reciproci;

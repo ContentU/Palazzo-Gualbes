@@ -10,7 +10,7 @@ import type { CacheTag } from "@/lib/cache-tags";
 import { EN_ARTICLE, EN_PAGE, PAGE_PATHS } from "@/lib/route-guard";
 import { DATE_LOCALE, DEFAULT_LANG, LANGS, OG_LOCALE, localizePath, type Lang } from "@/lib/i18n";
 import type {
-  AboutPage, Article, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
+  AboutPage, Article, ArticleBlock, Category, ContactPage, ExperiencePage, HomePage, JournalPage, RoomsPage, Seo, ServicesPage, SiteSettings, StoryPage, Suite,
 } from "@/content/types";
 
 const hasValue = (x: unknown) => (Array.isArray(x) ? x.length > 0 : typeof x === "string" ? x.trim() !== "" : x != null);
@@ -69,6 +69,13 @@ export const getServices = page<ServicesPage>("servicesPage");
 export const getExperience = page<ExperiencePage>("experiencePage");
 export const getStory = page<StoryPage>("storyPage");
 export const getContact = page<ContactPage>("contactPage");
+
+// Privacy e Cookie Policy: stesso corpo a paragrafi degli articoli
+export type LegalPage = { seo?: Seo; title?: string; lead?: string; body?: ArticleBlock[]; reportScript?: string };
+const legal = (type: "privacyPage" | "cookiePage") => (lang: Lang = DEFAULT_LANG) =>
+  query<LegalPage | null>(`*[_id == $type][0]{..., body[]${BODY}, body_en[]${BODY}}`, [type], { type }, lang);
+export const getPrivacyPage = legal("privacyPage");
+export const getCookiePage = legal("cookiePage");
 export const getJournal = (lang: Lang = DEFAULT_LANG) =>
   query<JournalPage>(`*[_id == "journalPage"][0]{..., "featured": featured->slug.current}`, ["journalPage", "article"], {}, lang);
 

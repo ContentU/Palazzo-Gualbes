@@ -11,6 +11,8 @@ const singletons = [
   ['experiencePage', 'Experience'],
   ['journalPage', 'Journal'],
   ['contactPage', 'Contatti'],
+  ['privacyPage', 'Privacy Policy'],
+  ['cookiePage', 'Cookie Policy'],
 ] as const
 
 export const singletonTypes = new Set<string>(singletons.map(([type]) => type))
