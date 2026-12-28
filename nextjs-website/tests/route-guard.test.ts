@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classify, getManifest, isNotFound, MANIFEST_QUERY, resetManifestCache, type Manifest } from "@/lib/route-guard";
+import { classify, getManifest, GUEST_GUIDE_PATH, isNotFound, MANIFEST_QUERY, resetManifestCache, type Manifest } from "@/lib/route-guard";
 
 const manifest: Manifest = {
   pages: ["homePage", "aboutPage", "roomsPage", "contactPage"],
@@ -50,4 +50,16 @@ test("getManifest: cache di 60 s, ultimo valore noto se Sanity non risponde", as
   resetManifestCache();
   assert.equal(await getManifest(down, Date.now()), null);
   assert.match(MANIFEST_QUERY, /seo\.title_en/);
+});
+
+test("guida ospite: solo con il codice giusto, in italiano e in inglese", () => {
+  assert.deepEqual(classify(GUEST_GUIDE_PATH), { kind: "guide", lang: "it" });
+  assert.deepEqual(classify(`/en${GUEST_GUIDE_PATH}`), { kind: "guide", lang: "en" });
+  for (const ok of [GUEST_GUIDE_PATH, `/en${GUEST_GUIDE_PATH}`]) {
+    assert.equal(isNotFound(ok, manifest), false, ok);
+    assert.equal(isNotFound(ok, null), false, ok);
+  }
+  for (const ko of ["/benvenuto", "/benvenuto/sbagliato", "/en/benvenuto/sbagliato", `${GUEST_GUIDE_PATH}/extra`]) {
+    assert.equal(isNotFound(ko, manifest), true, ko);
+  }
 });
