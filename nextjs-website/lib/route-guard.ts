@@ -15,6 +15,14 @@ export const PAGE_PATHS = {
 } as const;
 export type PageId = keyof typeof PAGE_PATHS;
 
+/**
+ * Guida ospite: /benvenuto/<codice> e /en/benvenuto/<codice>. Non è in menu, sitemap né motori di ricerca;
+ * la raggiunge solo chi riceve il link o il QR dopo la prenotazione. Il codice non è un segreto (il repo è
+ * pubblico): serve a non rendere l'indirizzo indovinabile. Per cambiarlo basta modificarlo qui e rigenerare il QR.
+ */
+export const GUEST_GUIDE_CODE = "k7p3x9";
+export const GUEST_GUIDE_PATH = `/benvenuto/${GUEST_GUIDE_CODE}`;
+
 /** destinazione interna del 404: prerenderizzata dal catch-all app/[lang]/(site)/[...rest] */
 export const NOT_FOUND_SEGMENT = "non-trovata";
 
@@ -32,6 +40,7 @@ export type Manifest = { pages: string[]; suites: { s: string; en: boolean }[]; 
 type Route =
   | { kind: "page"; lang: "it" | "en"; path: string }
   | { kind: "suite" | "article"; lang: "it" | "en"; slug: string }
+  | { kind: "guide"; lang: "it" | "en" }
   | { kind: "invalid"; lang: "it" | "en" };
 
 const STATIC = new Set<string>(Object.values(PAGE_PATHS));
@@ -42,6 +51,7 @@ export function classify(pathname: string): Route {
   const lang = isEn ? "en" : "it";
   const path = (isEn ? pathname.slice(3) : pathname).replace(/\/+$/, "") || "/";
   if (STATIC.has(path)) return { kind: "page", lang, path };
+  if (path === GUEST_GUIDE_PATH) return { kind: "guide", lang };
   const m = /^\/(camere|journal)\/([^/]+)$/.exec(path);
   if (m) {
     let slug: string;
@@ -58,7 +68,7 @@ export function classify(pathname: string): Route {
 export function isNotFound(pathname: string, manifest: Manifest | null): boolean {
   const r = classify(pathname);
   if (r.kind === "invalid") return true;
-  if (!manifest) return false;
+  if (r.kind === "guide" || !manifest) return false;
   if (r.kind === "page") {
     if (r.lang === "it") return false;
     const id = (Object.keys(PAGE_PATHS) as PageId[]).find((k) => PAGE_PATHS[k] === r.path)!;
